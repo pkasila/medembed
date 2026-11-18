@@ -1,0 +1,57 @@
+{
+  "model": "microsoft/BiomedCLIP-PubMedBERT_256-vit_base_patch16_224",
+  "revision": "9f341de24bfb00180f1b847274256e9b65a3a32e",
+  "seeds": [
+    17,
+    29,
+    43
+  ],
+  "sizes": [
+    500,
+    2000,
+    5000
+  ],
+  "epochs": [
+    1,
+    5,
+    20
+  ],
+  "learning_rates": [
+    0.01,
+    0.1,
+    0.5
+  ],
+  "penalties": [
+    0.0001,
+    0.001
+  ],
+  "batch_size": 64,
+  "bootstrap": 2000,
+  "prompts": {
+    "Atelectasis": [
+      "atelectasis",
+      "visible loss of lung volume with bandlike or lobar opacity",
+      "preserved lung volumes with no focal plate-like or lobar collapse"
+    ],
+    "Cardiomegaly": [
+      "cardiomegaly",
+      "an enlarged cardiac silhouette",
+      "a cardiac silhouette within normal size limits"
+    ],
+    "Consolidation": [
+      "consolidation",
+      "a confluent airspace opacity consistent with consolidation",
+      "no focal confluent airspace opacity"
+    ],
+    "Edema": [
+      "pulmonary edema",
+      "interstitial or alveolar opacities consistent with pulmonary edema",
+      "no interstitial or alveolar signs of pulmonary edema"
+    ],
+    "Pleural Effusion": [
+      "pleural effusion",
+      "fluid in the pleural space with blunting of a costophrenic angle",
+      "sharp costophrenic angles with no visible pleural fluid"
+    ]
+  }
+}
