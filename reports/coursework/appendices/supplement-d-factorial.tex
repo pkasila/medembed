@@ -1,0 +1,93 @@
+\appendixheading{Г}{Дополнительные оценки факторного плана}\label{app:factor-details}
+
+План проверяет объём обучения, объём валидации и критерий настройки при фиксированном банке кандидатов. В обеих таблицах интервалы скорректированы совместно с основными эффектами для семейства всех 64 контрастов.
+
+Взаимодействие размера валидации и критерия настройки приведено в таблице~\ref{tab:coursework-18}.
+
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2667}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2000}}|}
+\caption{Взаимодействие объёма валидации и критерия настройки}\label{tab:coursework-18}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Эффект валидации при AP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Эффект валидации при BCE
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Взаимодействие {[}одновременный 95\% ДИ{]}
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Эффект валидации при AP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Эффект валидации при BCE
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Взаимодействие {[}одновременный 95\% ДИ{]}
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+50 & +0,0203 & −0,0047 & −0,0249 {[}−0,0550; +0,0051{]} \\
+\hline
+100 & +0,0194 & −0,0040 & −0,0233 {[}−0,0449; −0,0017{]} \\
+\hline
+250 & +0,0016 & −0,0012 & −0,0027 {[}−0,0249; +0,0194{]} \\
+\hline
+500 & −0,0060 & +0,0007 & +0,0067 {[}−0,0110; +0,0244{]} \\
+\end{longtable}
+
+Контроль общего набора оцениваемых AP-признаков приведён в таблице~\ref{tab:coursework-19}. Набор определяется малой валидацией и затем сохраняется при увеличении её размера.
+
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.3077}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|}
+\caption{Контроль при одинаковом наборе оцениваемых признаков}\label{tab:coursework-19}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+AP текста: большая − малая {[}ДИ{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+AP LP+text: большая − малая {[}ДИ{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Разность D: большая − малая {[}ДИ{]}
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+AP текста: большая − малая {[}ДИ{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+AP LP+text: большая − малая {[}ДИ{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Разность D: большая − малая {[}ДИ{]}
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+50 & +0,0207 {[}−0,0051; +0,0465{]} & +0,0007 {[}−0,0012; +0,0025{]} & +0,0201 {[}−0,0057; +0,0458{]} \\
+\hline
+100 & +0,0196 {[}−0,0009; +0,0402{]} & +0,0015 {[}−0,0011; +0,0041{]} & +0,0181 {[}−0,0026; +0,0389{]} \\
+\hline
+250 & +0,0122 {[}−0,0067; +0,0311{]} & +0,0109 {[}−0,0001; +0,0220{]} & +0,0013 {[}−0,0196; +0,0222{]} \\
+\hline
+500 & +0,0044 {[}−0,0086; +0,0173{]} & +0,0105 {[}−0,0026; +0,0237{]} & −0,0061 {[}−0,0233; +0,0110{]} \\
+\end{longtable}

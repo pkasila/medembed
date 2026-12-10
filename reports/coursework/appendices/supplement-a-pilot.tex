@@ -1,0 +1,97 @@
+\appendixheading{А}{Пилотный прогон}\label{app:pilot}
+
+В приложении представлены подробные оценки пилота, сетки обучающих бюджетов, проверка на новых обучающих группах и дополнительные контрасты факторного плана. Постановка задачи, методы и интерпретация результатов изложены в \href{build/main.pdf}{основном тексте курсовой работы}. Числа и интервалы рассчитаны по тем же сохранённым прогнозам; оценки пилота и полного прогона используют общую экспертную выборку.
+
+Пилот выполнен на официальном архиве CheXpert-v1.0-small. После фильтрации по виду проекции и подготовки непересекающихся по пациентам разбиений использованы 1 490 обучающих строк (объединение подвыборок для трёх seed), 6\,453 изображения внутренней валидации и 202 фронтальных изображения экспертно размеченной оценочной части. Каждый из трёх seed обучался на 500 пациентах; основной результат рассчитан после пяти эпох. В итоговой оценочной выборке содержится 75 положительных и 127 отрицательных меток Atelectasis, 66/136 Cardiomegaly, 32/170 Consolidation, 42/160 Edema и 64/138 Pleural Effusion.
+
+Средние результаты пилота приведены в таблице~\ref{tab:coursework-21}.\par\smallskip
+\begin{longtable}[]{|>{\raggedright\arraybackslash}p{(\columnwidth - 1.4pt - 4\tabcolsep) * \real{0.45}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 1.4pt - 4\tabcolsep) * \real{0.55}}|}
+\caption{Средняя macro-AP вариантов на пилоте}\label{tab:coursework-21}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Метод при 500 пациентах
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Средняя macro-AP после 5 проходов
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Метод при 500 пациентах
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Средняя macro-AP после 5 проходов
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+Случайная инициализация & 0,5619 \\
+\hline
+Текстовая инициализация & \textbf{0,5944} \\
+\hline
+Переставленные текстовые признаки & 0,5467 \\
+\hline
+Развёрнутые описания проявлений & 0,6042 \\
+\end{longtable}
+
+Разность текстовой и случайной инициализации составила +0,0325 macro-AP, парный процентильный 95\% ДИ по 2 000 бутстреп-выборкам пациентов {[}+0,0039; +0,0676{]}. По трём обучающим seed получены положительные разности +0,0407, +0,0380 и +0,0189.
+
+Результаты по отдельным признакам показаны в таблице~\ref{tab:coursework-22}.\par\smallskip
+\clearpage
+\begin{longtable}[]{|>{\raggedright\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|}
+\caption{Поклассовые результаты пилота}\label{tab:coursework-22}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Признак
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+AP: текст
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+AP: случайный старт
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+ΔAP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Парный 95\% ДИ ΔAP
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Признак
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+AP: текст
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+AP: случайный старт
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+ΔAP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Парный 95\% ДИ ΔAP
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+Atelectasis & 0,4963 & 0,4338 & +0,0624 & {[}−0,0192; +0,1562{]} \\
+\hline
+Cardiomegaly & 0,6627 & 0,6917 & −0,0290 & {[}−0,0842; +0,0265{]} \\
+\hline
+Consolidation & 0,4932 & 0,5012 & −0,0080 & {[}−0,0810; +0,0884{]} \\
+\hline
+Edema & 0,6057 & 0,4819 & +0,1238 & {[}+0,0426; +0,2139{]} \\
+\hline
+Pleural Effusion & 0,7144 & 0,7009 & +0,0135 & {[}−0,0122; +0,0387{]} \\
+\end{longtable}
+
+Разности рассчитаны по неокруглённым прогнозам, поэтому Δ может отличаться на 0,0001 от разности отображённых AP. Поклассовые интервалы получены парным бутстрепом пациентов при трёх фиксированных обучающих seed, без поправки на множественные сравнения. Только для Edema интервал лежит выше нуля; это дополнительное поклассовое наблюдение.
+
+В пилоте развёрнутые описания дали macro-AP 0,6042 против 0,5944 для кратких, то есть +0,0098; перестановка прототипов между метками снизила её до 0,5467. Эти варианты включены в полный прогон и отдельные семантические контроли главы 3.

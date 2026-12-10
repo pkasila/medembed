@@ -1,0 +1,919 @@
+\chapter{РЕЗУЛЬТАТЫ ЭКСПЕРИМЕНТА И ИХ ОБСУЖДЕНИЕ}\label{ux440ux435ux437ux443ux43bux44cux442ux430ux442ux44b-ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442ux430}
+
+\section{Основной эксперимент}
+
+Основной эксперимент и пилот используют одни и те же 202 фронтальных снимка 200 экспертно размеченных пациентов CheXpert. Детальные результаты пилота приведены в электронном приложении~{\ref{supp-app:pilot}}; независимой репликацией он не служит.
+
+\subsection{Полный прогон}\label{ux43fux43eux43bux43dux44bux439-ux43fux440ux43eux433ux43eux43d}
+
+Сравниваются три размера обучающей выборки (500, 2 000 и 5 000 пациентов), три seed и контрольные точки после 1, 5 и 20 эпох. Таблица~\ref{tab:coursework-03} содержит средние macro-AP после пяти эпох.
+
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|}
+\caption{Результаты полного прогона после пяти эпох}\label{tab:coursework-03}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Случайный старт
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Текстовый старт
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Пере\-ставленные признаки
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Развёрнутые описания
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ текст − случайный
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Случайный старт
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Текстовый старт
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Пере\-ставленные признаки
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Развёрнутые описания
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ текст − случайный
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+500 & 0,5619 & \textbf{0,5944} & 0,5467 & 0,6042 & +0,0325 \\
+\hline
+2 000 & 0,5933 & \textbf{0,6043} & 0,5897 & 0,6062 & +0,0110 \\
+\hline
+5 000 & 0,5987 & \textbf{0,6086} & 0,6057 & 0,6119 & +0,0099 \\
+\end{longtable}
+
+Параметры, выбранные по внутренней валидации, одинаковы по скорости обучения (0,5); коэффициент L2-регуляризации равен 0,001 для 500 пациентов и 0,0001 для 2 000 и 5 000 пациентов. Поиск проводился по сетке, зафиксированной в протоколе.
+
+Средняя разность текстового и случайного стартов положительна при каждом размере, но уменьшается с ростом обучающей выборки. Основная проверка для 500 пациентов совпадает с пилотом: +0,0325 macro-AP, парный 95\% бутстреп-интервал {[}+0,0039; +0,0676{]}, разность положительна во всех трёх повторах. Для 2 000 и 5 000 пациентов средняя разность также положительна. При дополнительном парном пересчёте 95\% интервалы включили ноль в обоих случаях: {[}−0,0064; +0,0295{]} и {[}−0,0036; +0,0244{]} соответственно.
+
+Замена кратких описаний развёрнутыми увеличила точечную macro-AP на 0,0098, 0,0019 и 0,0033 соответственно для 500, 2 000 и 5 000 пациентов. Перестановка текстовых прототипов между метками снизила качество при всех трёх бюджетах; при 5 000 пациентах значения составили 0,6057 для переставленного и 0,6086 для корректного текста. Статистические сравнения семантических контролей рассматриваются отдельно ниже.
+
+В ранних контрольных точках текстовая инициализация даёт более высокую macro-AP. Для 500 пациентов macro-AP случайного и текстового стартов равна соответственно 0,4470 и 0,5854 после одного прохода, 0,5619 и 0,5944 после пяти, 0,5784 и 0,5924 после двадцати. Контроль L-BFGS-B после сходимости даёт одинаковую macro-AP обоим стартам при каждом размере (0,6055, 0,6440 и 0,6537 для 500, 2 000 и 5 000 пациентов); прогнозы голов проходят проверку численного совпадения. Максимальная абсолютная разность логитов после сходимости для всех девяти пар составила 0,000002.
+
+Зависимость качества от обучающего бюджета показана на рисунке~\ref{fig:main-budget}. Число эпох фиксировано, поэтому рост выборки сопровождается увеличением числа обновлений; график описывает исходный протокол и сам по себе не разделяет влияние этих факторов.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{runs/coursework-figures/main-budget.pdf}
+\caption{Средняя macro-AP после пяти эпох по трём повторам. Пунктир обозначает оценку без обучения, линии соединяют проверенные бюджеты.}\label{fig:main-budget}
+\end{figure}
+
+
+На рисунке~\ref{fig:per-finding} видно, что средний прирост определяется преимущественно отёком: его разность AP равна +0,1238 и составляет около 76\% суммы поклассовых приростов. Для кардиомегалии разность отрицательна (−0,0290). После исключения отёка средняя разность по четырём признакам равна +0,0097, 95\% ДИ {[}−0,0235; +0,0517{]}. Поклассовые интервалы приведены в электронном приложении~{\ref{supp-app:pilot}}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{runs/coursework-figures/per-finding.pdf}
+\caption{AP и AUROC по пяти признакам в основном сравнении: 500 обучающих пациентов, пять эпох, средние метрик трёх повторов. Оценка без обучения общая для повторов. На панелях показаны точечные оценки метрик.}\label{fig:per-finding}
+\end{figure}
+
+\section{Оптимизация и роль текстового направления}
+
+\subsection{Сравнение при одинаковом числе обновлений}\label{ux434ux43eux43fux43eux43bux43dux438ux442ux435ux43bux44cux43dux44bux439-ux44dux43aux441ux43fux435ux440ux438ux43cux435ux43dux442-ux441-ux43eux434ux438ux43dux430ux43aux43eux432ux44bux43c-ux447ux438ux441ux43bux43eux43c-ux448ux430ux433ux43eux432}
+
+Пять эпох соответствуют 40, 160 и 395 обновлениям при бюджетах 500, 2 000 и 5 000 пациентов. Кроме того, в исходном эксперименте коэффициент L2 зависел от размера выборки. Чтобы проверить связь между объёмом разметки и преимуществом текстового старта при сопоставимой оптимизации, для всех бюджетов зафиксированы размер батча 64, шаг обучения 0,5 и L2 = 0,001. Прогнозы сохранены на шагах 0, 8, 40 и 160. Внутри каждой пары «размер, seed» все головы получали одинаковые батчи. Бутстреп выполнен по 200 пациентам, которым соответствуют 202 снимка.
+
+Сравнение при фиксированном числе шагов приведено в таблице~\ref{tab:coursework-04}.\par\smallskip
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1739}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1739}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1739}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1739}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1739}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1304}}|}
+\caption{Результаты после 40 шагов SGD}\label{tab:coursework-04}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Случайный старт
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Краткий текст
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Пере\-ставленный текст
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ текста к случайному
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Парный 95\% ДИ
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Случайный старт
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Краткий текст
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Пере\-ставленный текст
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ текста к случайному
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Парный 95\% ДИ
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+500 & 0,5619 & 0,5944 & 0,5467 & +0,0325 & {[}+0,0039; +0,0676{]} \\
+\hline
+2 000 & 0,5717 & 0,5995 & 0,5486 & +0,0279 & {[}−0,0007; +0,0608{]} \\
+\hline
+5 000 & 0,5710 & 0,5973 & 0,5480 & +0,0263 & {[}−0,0019; +0,0605{]} \\
+\end{longtable}
+
+При пяти эпохах разность эффектов между 500 и 5 000 пациентами составляла +0,0226 (исследовательский 95\% ДИ {[}+0,0028; +0,0484{]}). При 40 шагах и общей регуляризации она сократилась до +0,0062 (95\% ДИ {[}−0,0019; +0,0138{]}). Таким образом, в выровненном протоколе направление различия между бюджетами неопределённо. Поскольку число обновлений и регуляризация изменены одновременно, их отдельные вклады требуют следующего факторного сравнения.
+
+До SGD при 500 пациентах macro-AP составляет 0,5603 для текста и 0,2750 для случайного старта. К 160 шагам разность сокращается до +0,0140 (95\% ДИ {[}−0,0022; +0,0302{]}). При 40 шагах средняя регуляризованная функция потерь на обучающей выборке равна 0,5918 для текста и 0,6016 для случайного старта. Здесь оценивается качество при заданном числе обновлений; время до достижения заранее заданного качества в этом прогоне не измерялось.
+
+При 500 пациентах и пяти эпохах корректный текст опережает переставленный на +0,0477 (исследовательский 95\% ДИ {[}+0,0138; +0,0827{]}). Разность развёрнутого и краткого текста равна +0,0098 с интервалом {[}−0,0192; +0,0337{]}. Эти контрасты рассчитаны при трёх фиксированных обучающих разбиениях.
+
+Динамика качества при фиксированном числе шагов показана на рисунке~\ref{fig:step-curve}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{runs/coursework-figures/step-curve.pdf}
+\caption{Macro-AP при одинаковом числе обновлений SGD. Показаны средние по трём повторам; скорость обучения 0,5, L2 = 0,001. Ось шагов имеет симметричную логарифмическую шкалу.}\label{fig:step-curve}
+\end{figure}
+
+
+\subsection{Число обновлений и L2-регуляризация}\label{ux43eux442ux434ux435ux43bux44cux43dux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430-ux447ux438ux441ux43bux430-ux448ux430ux433ux43eux432-ux438-l2-ux440ux435ux433ux443ux43bux44fux440ux438ux437ux430ux446ux438ux438}
+
+Чтобы различить эффекты длины обучения и регуляризации, проведён факторный прогон с шагом обучения 0,5, размером батча 64 и L2 из набора 0,0001 / 0,001 / 0,01. Каждая комбинация рассчитана на тех же трёх seed и вложенных выборках 500, 2 000 и 5 000 пациентов. После 8, 40 и 160 обновлений сохранены прогнозы случайной и текстовой голов. Для каждого контраста рассчитан парный бутстреп-интервал по одним и тем же 200 пациентам.
+
+Зависимость эффекта от L2 показана в таблице~\ref{tab:coursework-05}.\par\smallskip
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|}
+\caption{Разность macro-AP при разных значениях L2}\label{tab:coursework-05}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+L2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP, 8 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP, 40 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP, 160 шагов
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+L2
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP, 8 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP, 40 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP, 160 шагов
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+0,0001 & +0,1385 & +0,0324 & +0,0141 \\
+\hline
+0,001 & +0,1384 & +0,0325 & +0,0140 \\
+\hline
+0,01 & +0,1369 & +0,0297 & +0,0079 \\
+\end{longtable}
+
+При 500 обучающих пациентах преимущество текстового старта уменьшается с продолжением SGD на каждом из трёх уровней L2 (таблица~\ref{tab:coursework-05}). После 8 и 40 шагов обычные 95\% интервалы разности «текстовая минус случайная инициализация» лежат выше нуля, после 160 шагов включают ноль.
+
+Изменение L2 с 0,0001 на 0,01 меняет преимущество текстового старта на +0,0015 при 8 шагах, +0,0026 при 40 шагах и +0,0062 при 160 шагах. Все три парных 95\% интервала взаимодействия включают ноль. Например, при 500 пациентах и 160 шагах разность эффектов L2=0,0001 и L2=0,01 равна +0,0062 с интервалом {[}−0,0013; +0,0138{]}. На 5 000 пациентах L2=0,01 даёт небольшое уменьшение преимущества относительно L2=0,0001 при 8 и 40 шагах. Точность этих оценок ограничена тремя обучающими seed.
+
+В этом прогоне сокращение разности с числом обновлений наблюдается при всех уровнях L2, тогда как направление изменения эффекта между крайними значениями L2 при 500 пациентах статистически неопределённо. Для дальнейшей проверки взаимодействия выбраны дополнительные контрольные точки и повторы порядка мини-батчей.
+
+\subsection{Семантические контроли и динамика обучения}\label{ux43fux440ux43eux432ux435ux440ux43aux430-ux43cux435ux445ux430ux43dux438ux437ux43cux430-ux434ux438ux43dux430ux43cux438ux43aux438-sgd-ux438-ux438ux441ux43fux43eux43bux44cux437ux43eux432ux430ux43dux438ux44f-ux43dux43eux432ux44bux445-ux43fux430ux446ux438ux435ux43dux442ux43eux432}
+
+По результатам факторного прогона проверены шесть исследовательских контрастов. BiomedCLIP оставался замороженным; обучалась только линейная голова. Использованы вложенные выборки по 500 и 5 000 пациентам, три фиксированных обучающих разбиения и пять независимых порядков батчей для каждого разбиения. Основной фактор включал L2 = 0 / 0,0001 / 0,001 / 0,01 и контрольные точки 0 / 8 / 40 / 80 / 160 / 320 обновлений при скорости обучения 0,5 и батче 64. Интервалы рассчитаны парным бутстрепом 10 000 раз по пациентам экспертно размеченной оценочной части. Для семейства шести контрастов дополнительно приведены 99,1667\% интервалы Бонферрони. Разбиения и экспертно размеченная оценочная часть фиксированы, поэтому оценки условны на выбранных обучающих разбиениях.
+
+Для проверки конвейера прежний факторный результат при 500 пациентах, L2 = 0,001 и 40 обновлениях пересчитан из сохранённых предсказаний для каждого исходного обучающего seed. Разность составила +0,032523 macro-AP, 95\% ДИ {[}+0,003915; +0,067647{]}; значение и интервал совпали с предыдущим отчётом до точности \(10^{-12}\). Новый прогон с пятью повторными порядками батчей оценивает вариативность оптимизации шире, поэтому его средний контраст при тех же 500 пациентах и 40 шагах равен +0,0426.
+
+Результаты проверки гипотез представлены в таблице~\ref{tab:coursework-06}.\par\smallskip
+\begin{longtable}[]{|>{\raggedright\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2222}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2222}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2222}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.1667}}|}
+\caption{Проверка гипотез о механизме и динамике обучения}\label{tab:coursework-06}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Гипотеза и контраст
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Парный 95\% ДИ
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+ДИ Бонферрони 99,1667\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Итог
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Гипотеза и контраст
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Парный 95\% ДИ
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+ДИ Бонферрони 99,1667\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Итог
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+H1a: текст минус четыре контроля со знаковой перестановкой координат, сохраняющей нормы и попарные косинусы & +0,03573 & {[}+0,00708; +0,06915{]} & {[}−0,00271; +0,07974{]} & Точечное преимущество есть; после поправки вывод неопределён \\
+\hline
+H1b: текст минус четыре циклических сдвига меток с восстановлением норм столбцов & +0,04540 & {[}+0,01641; +0,07326{]} & {[}+0,00819; +0,08325{]} & Преимуще\-ство сохраняется после поправки \\
+\hline
+H2: преимущество текста при 8 минус 160 шагах, L2 = 0,001 & +0,13470 & {[}+0,09561; +0,17004{]} & {[}+0,08347; +0,18465{]} & Сильное сокращение преимущества при продолжении SGD \\
+\hline
+H3: преимущество при L2 = 0,0001 минус L2 = 0,01 на 160 шагах & +0,00948 & {[}+0,00239; +0,01646{]} & {[}+0,00024; +0,01924{]} & Сильная регуляризация уменьшает преимущество в этой точке \\
+\hline
+H3: изменение контраста L2 между 8 и 160 шагами & +0,00771 & {[}+0,00055; +0,01478{]} & {[}−0,00155; +0,01754{]} & Скорректи\-рованный интервал включает ноль \\
+\hline
+H4: разрыв текст/\allowbreak случайный при повторном использовании 500 пациентов минус разрыв при 2 560 уникальных пациентах, 40 обновлений & +0,00637 & {[}+0,00097; +0,01130{]} & {[}−0,00061; +0,01336{]} & Возможное уменьшение разрыва; после поправки не подтверждено \\
+\end{longtable}
+
+Оценки усреднены по пяти порядкам батчей внутри каждого из трёх обучающих разбиений, затем по разбиениям. В H1a знаковые перестановки координат сохраняли геометрию текстовых прототипов, меняя их ориентацию относительно визуальных представлений. После 40 шагов средняя macro-AP текстовой головы составила 0,5947, среднее четырёх контролей около 0,5590; скорректированный интервал разности H1a пересекает ноль. Циклически сдвинутые прототипы дали около 0,5493, и скорректированный интервал H1b целиком выше нуля. Поэтому проверка правильного соответствия «текст---метка» имеет статистическую поддержку, а проверка ориентации пространства после поправки остаётся неопределённой.
+
+При L2 = 0,001 и 500 обучающих пациентах средний разрыв текста и случайного старта составлял около +0,1515 после 8 шагов и +0,0168 после 160. На внутренней валидации текстовая голова достигла порога случайной головы на 160-м шаге раньше: на 8-м шаге в 4 из 15 пар повторов и на 40-м в остальных 11. Случайная голова достигла порога на 160-м шаге во всех 15 парах. Порог определён как macro-AP случайной головы на 160 шагах; контрольные точки задают дискретную точность оценки времени.
+
+На 160 шагах контраст между слабой и сильной L2 равен +0,00948 macro-AP и сохраняется после поправки Бонферрони. Различие этого эффекта между 8 и 160 шагами имеет положительную точечную оценку +0,00771, но скорректированный интервал пересекает ноль. Эксперимент поддерживает влияние сильной регуляризации в поздней контрольной точке, но не подтверждает надёжно её временное взаимодействие с преимуществом инициализации.
+
+В H4 обе головы получили ровно 2 560 предъявлений и 40 обновлений. Первые 500 индексов пациентов совпадали; первые семь полных батчей также были общими, а потоки расходились в последних 12 примерах восьмого батча. В одной ветви использовались только эти 500 пациентов, в другой --- 2 560 уникальных пациентов. Текстово-случайный разрыв равнялся +0,04259 при повторном использовании 500 пациентов и +0,03622 при уникальных данных. Разность +0,00637 имеет положительный обычный 95\% интервал, но не проходит поправку на множественные проверки. Данных недостаточно для уверенного вывода о влиянии новых пациентов.
+
+После 320 шагов при 500 пациентах разность обычно меньше, чем после 40; при 5 000 пациентах качество обеих голов растёт дольше. Экспертные показатели после 320 шагов не использовались для выбора конфигурации: параметры выбирались по внутренней валидации.
+
+
+\section{Устойчивость и неполнота разметки}
+
+\subsection{Устойчивость к выбору обучающих пациентов}\label{ux443ux441ux442ux43eux439ux447ux438ux432ux43eux441ux442ux44c-ux43a-ux432ux44bux431ux43eux440ux443-ux43eux431ux443ux447ux430ux44eux449ux438ux445-ux43fux430ux446ux438ux435ux43dux442ux43eux432}
+
+На 24 новых обучающих группах средняя macro-AP после пяти эпох составила 0,5983 для текстового старта, 0,5605 для случайного и 0,5776 для нулевого. Все варианты оценивались на тех же 202 фронтальных снимках 200 пациентов CheXpert.
+
+Устойчивость к составу обучающих групп сведена в таблице~\ref{tab:coursework-07}.\par\smallskip
+\begin{longtable}[]{|>{\raggedright\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.1579}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2105}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2105}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2105}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2105}}|}
+\caption{Устойчивость эффекта к составу обучающих групп}\label{tab:coursework-07}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Сравнение после пяти эпох
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+95\% ДИ по пациентам оценки
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+95\% ДИ по пациентам оценки и обучающим группам
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Группы с Δ \textgreater{} 0
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Сравнение после пяти эпох
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+95\% ДИ по пациентам оценки
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+95\% ДИ по пациентам оценки и обучающим группам
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Группы с Δ \textgreater{} 0
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+Текстовый − случайный & +0,0378 & {[}+0,0103; +0,0678{]} & {[}+0,0093; +0,0680{]} & 24 из 24 \\
+\hline
+Текстовый − нулевой & +0,0207 & {[}−0,0076; +0,0518{]} & {[}−0,0077; +0,0522{]} & 24 из 24 \\
+\end{longtable}
+
+При совместной перевыборке обучающих групп и экспертных пациентов средняя разность текста и случайного старта остаётся положительной, а направление разности с нулевым стартом неопределённо (таблица~\ref{tab:coursework-07}).
+
+Разности по каждой из 24 обучающих групп показаны на рисунке~\ref{fig:cohort-effects}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{runs/coursework-figures/cohort-effects.pdf}
+\caption{Парные разности macro-AP после пяти эпох в 24 обучающих группах по 500 пациентов. Точки усреднены по трём порядкам мини-батчей; группы упорядочены по эффекту относительно случайного старта. Каждой группе соответствуют две точечные разности.}\label{fig:cohort-effects}
+\end{figure}
+
+
+Группы на рисунке~\ref{fig:cohort-effects} упорядочены по разности текстовой и случайной голов. Вариативность контраста с нулевой инициализацией указывает на чувствительность результата к составу обучения даже при общих настройках.
+
+\subsection{Текстовая и нулевая инициализация}\label{ux442ux435ux43aux441ux442ux43eux432ux44bux439-ux441ux442ux430ux440ux442-ux43fux440ux43eux442ux438ux432-ux43dux443ux43bux435ux432ux43eux433ux43e-ux43fux440ux438-ux440ux430ux437ux43dux44bux445-ux431ux44eux434ux436ux435ux442ux430ux445-ux440ux430ux437ux43cux435ux442ux43aux438-ux438-ux447ux438ux441ux43bux435-ux448ux430ux433ux43eux432-sgd}
+
+Подробная сетка бюджетов от 100 до 250 пациентов и дополнительный прогон на новых обучающих группах приведены в электронных приложениях~{\ref{supp-app:budget-refinement}} и~{\ref{supp-app:new-cohorts}}.
+
+Во всех 20 конфигурациях средняя macro-AP текстового старта выше. Наибольшая разность наблюдалась в конфигурации «50 пациентов и 8 шагов» и составила +0,0959 macro-AP. В этой ячейке средняя macro-AP составила 0,5853 для текста и 0,4894 для нулевого старта. Одновременный 95\% интервал равен {[}+0,0325; +0,1593{]}.
+
+Полная сетка оценок и интервалов приведена в таблице~{\ref{supp-tab:coursework-08}} электронного приложения~{\ref{supp-app:budget-refinement}}.\par\smallskip
+
+
+Одновременные интервалы лежат выше нуля во всех пяти контрольных точках при 50 и 100 пациентах, всего в 10 из 20 ячеек. Для обычных интервалов таких ячеек 14. Точечная разность уменьшается с числом шагов при каждом бюджете и с бюджетом на каждом фиксированном шаге. Эти тенденции описывают сетку оценок; формальное взаимодействие факторов требует отдельных контрастов между ячейками.
+
+Результаты по бюджетам и числу шагов представлены на рисунке~\ref{fig:zero-grid}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{runs/coursework-figures/zero-grid.pdf}
+\caption{Разность macro-AP текстового и нулевого стартов при фиксированных настройках. Звёздочкой отмечена положительная нижняя граница одновременного 95\% ДИ для семейства 20 ячеек.}\label{fig:zero-grid}
+\end{figure}
+
+
+\subsection{Индивидуальная настройка и обработка пустых меток}\label{ux434ux43eux43fux43eux43bux43dux438ux442ux435ux43bux44cux43dux44bux435-ux43fux440ux43eux432ux435ux440ux43aux438-ux43fux43eux441ux43bux435-ux43cux435ux442ux43eux434ux438ux447ux435ux441ux43aux43eux433ux43e-ux430ux443ux434ux438ux442ux430}
+
+Полезность начальных весов необходимо оценивать и после индивидуального подбора параметров каждого варианта. Поэтому текстовый, случайный и нулевой старты сравниваются при одинаковой сетке поиска и 40 обновлениях SGD. Дополнительная абляция меняет только правило обработки пустых обучающих меток; экспертная разметка остаётся фиксированной. Обе проверки используют прежние 24 обучающие группы и имеют исследовательский статус.
+
+Отдельный анализ текстовой регуляризации и смесей после сходимости приведён в приложении~\ref{app:mixtures}. Для сопоставимого выбора общий и поклассовые коэффициенты подбираются отдельно в каждом повторе. Оценивается среднее AP отдельных голов; усреднение логитов не используется. Контрольная половина внутренней валидации отличается от экспертной выборки, поэтому абсолютные значения AP этих экспериментов не сравниваются.
+
+\label{ux438ux442ux43eux433ux438-ux434ux43eux43fux43eux43bux43dux438ux442ux435ux43bux44cux43dux44bux445-ux43fux440ux43eux433ux43eux43dux43eux432}
+
+В таблице~\ref{tab:coursework-11} параметры подбираются отдельно для каждого варианта инициализации, но совместно по 24 группам и трём повторам. Для каждого метода перебираются 18 сочетаний скорости обучения и L2 при 40 обновлениях. Общий пул настройки включает 6\,453 пациента, а обучение всех групп --- \(24N\) разных пациентов. Следовательно, \(N\) является бюджетом одной обучающей группы, а не всей процедуры выбора. Контроль после сходимости использует другой решатель и вычислительный бюджет.
+
+Результаты раздельной настройки сведены в таблице~\ref{tab:coursework-11}.\par\smallskip
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|}
+\caption{Качество методов после индивидуальной настройки}\label{tab:coursework-11}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Нулевой
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Случайный
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Текстовый
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+После сходимости
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Нулевой
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Случайный
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Текстовый
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+После сходимости
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+50 & 0,5117 & 0,5108 & 0,5854 & 0,5096 \\
+\hline
+100 & 0,5483 & 0,5479 & 0,5939 & 0,5479 \\
+\hline
+250 & 0,5746 & 0,5742 & 0,5942 & 0,5752 \\
+\hline
+500 & 0,5887 & 0,5878 & 0,5999 & 0,6019 \\
+\end{longtable}
+
+Альтернативная обработка пустых значений меняет только обучающие метки; экспертная разметка фиксирована. Ниже разность AP текста и нулевого старта после 40 обновлений при общих исходных настройках SGD.
+
+Сравнение политик обработки пустых меток приведено в таблице~\ref{tab:coursework-12}.\par\smallskip
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 1.8pt - 6\tabcolsep) * \real{0.3333}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 1.8pt - 6\tabcolsep) * \real{0.3333}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 1.8pt - 6\tabcolsep) * \real{0.3333}}|}
+\caption{Чувствительность к обработке пустых меток}\label{tab:coursework-12}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Только явные метки
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Пустые как отрицательные, неопределённые исключены
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Только явные метки
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Пустые как отрицательные, неопределённые исключены
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+50 & +0,0812 & +0,1046 \\
+\hline
+100 & +0,0547 & +0,1019 \\
+\hline
+250 & +0,0305 & +0,0989 \\
+\hline
+500 & +0,0207 & +0,0992 \\
+\end{longtable}
+
+Полная динамика на пяти контрольных шагах показана на рисунке~\ref{fig:label-policy}. Различие политик сохраняется за пределами среза на 40-м шаге; диаграмма показывает точечные эффекты и не добавляет новых проверок значимости.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{runs/coursework-figures/label-policy.pdf}
+\caption{Чувствительность разности macro-AP текстового и нулевого стартов к обработке пустых меток. Настройки SGD общие; неопределённые метки исключены в обеих политиках. Каждая линия --- среднее по 24 группам и трём повторам; интервалы не показаны.}\label{fig:label-policy}
+\end{figure}
+
+
+Замена пустых значений отрицательными увеличила точечную разность текста и нулевого старта при всех четырёх бюджетах после 40 шагов. При этом изменяются и слабые метки, и знаменатель мини-батчевой потери, поэтому их причинные вклады не разделены. При 50 пациентах текстовая голова после 40 обновлений имеет более высокую точечную AP, чем обычная голова после сходимости: минимум обучающей функции сам по себе не обеспечивает лучшего ранжирования экспертных меток.
+
+После индивидуального подбора параметров при 40 обновлениях одновременные 95\% интервалы для восьми сравнений поддерживают преимущество текста над нулевым и случайным стартами при 50 и 100 пациентах. При 250 и 500 пациентах интервалы допускают оба направления разности. Таким образом, преимущество сохраняется после отдельной настройки методов в проверенных режимах с наименьшим обучающим бюджетом.
+
+\section{Прямое сравнение с LP+text и SS-Text}\label{ux43fux440ux44fux43cux43eux435-ux441ux440ux430ux432ux43dux435ux43dux438ux435-ux441-lptext-ux438-ss-text}
+
+Сравнение выполнено на тех же 24 обучающих группах CheXpert, вложенных бюджетах и прежних 202 экспертных снимках. Использованы бинарные адаптации LP+text и SS-Text: отдельная задача «отсутствует / присутствует» для каждого признака с исключением неизвестных меток. Энкодер и пары промптов общие. Официальные версии исходного кода зафиксированы контрольными суммами; численная эквивалентность переноса проверена тестами. Эти эксперименты не являются репликацией исходных многоклассовых бенчмарков {[}12{]}, {[}13{]}.
+
+Проверены два режима. В первом используются N обучающих пациентов каждой группы и общая настройочная выборка из 6\,453 пациентов; общая стоимость исследовательского пула на бюджет равна \(24N+6\,453\). Во втором каждой группе доступны только N пациентов: итерационные методы обучаются на первых 80\% и настраиваются на оставшихся 20\%, а SS использует все N без валидации. Повторы используют тех же пациентов, а не новую разметку. Контроль SS на тех же 80\% пациентов, что и у итерационных методов, сохранён в полном отчёте. Бюджет измеряет число уникальных записей с частичной разметкой, а не стоимость ручного заполнения всех пяти меток.
+
+В первом режиме LP+text выбирает шаг по macro-AP общей валидации, текстовый SGD использует прежний подбор. Во втором оба метода выбирают параметры независимо внутри каждой группы по средней маскированной BCE трёх повторов: при малой валидации AP отдельных признаков может быть неопределённой. Настройка не использует метки других групп. LP+text получает пять контрольных точек до 200 полнобатчевых обновлений, текстовый SGD --- прежние 18 конфигураций на 40 мини-батчевых шагах. Вычислительные бюджеты различаются. В LP+text-Bin сохранено накопление градиента текстового коэффициента между обновлениями, как в зафиксированном исходном коде; вариант со сбросом градиента не оценивался.
+
+Версии SS-Text+ различаются: перенос кода использует \(\lambda_c=1/K_c\) и выражение \(2w_c-\bar w\), вариант формул (5)--(8) --- \(\lambda_c=1/(K_c\tau)\) и отталкивание от остальных прототипов {[}13{]}. Здесь \(K_c\) --- число известных обучающих меток бинарного исхода \(c\), \(w_c\) --- текущий прототип, \(\bar w\) --- среднее по двум прототипам. Нормировка при предсказании сохранена; температура \(\tau\) взята из BiomedCLIP без подбора по оценочным меткам. При \(K_c=0\) визуальный вклад полагается нулевым.
+
+\subsection{Общая настройочная выборка}\label{ux43eux431ux449ux430ux44f-ux43dux430ux441ux442ux440ux43eux439ux43eux447ux43dux430ux44f-ux432ux44bux431ux43eux440ux43aux430}
+
+Результаты при общей валидации представлены в таблице~\ref{tab:coursework-13}.\par\smallskip
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|}
+\caption{Прямое сравнение при общей валидации}\label{tab:coursework-13}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+N
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Текстовый SGD
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+LP+text, выбранный шаг
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+LP+text, 40 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text+, код
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text+, формулы
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Zero-shot
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+N
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Текстовый SGD
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+LP+text, выбранный шаг
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+LP+text, 40 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text+, код
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text+, формулы
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Zero-shot
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+50 & 0,5854 & 0,5395 & 0,5395 & 0,5089 & 0,5087 & 0,4897 & 0,5603 \\
+\hline
+100 & 0,5939 & 0,5462 & 0,5462 & 0,5443 & 0,5447 & 0,5377 & 0,5603 \\
+\hline
+250 & 0,5942 & 0,5733 & 0,5733 & 0,5723 & 0,5716 & 0,5751 & 0,5603 \\
+\hline
+500 & 0,5999 & 0,6049 & 0,6049 & 0,5921 & 0,5914 & 0,5858 & 0,5603 \\
+\end{longtable}
+
+\subsection{Ограничение на полное число пациентов N}\label{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux435-ux43dux430-ux43fux43eux43bux43dux43eux435-ux447ux438ux441ux43bux43e-ux43fux430ux446ux438ux435ux43dux442ux43eux432-n}
+
+Результаты при ограниченном общем бюджете представлены в таблице~\ref{tab:coursework-14}.\par\smallskip
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3.8pt - 16\tabcolsep) * \real{0.1250}}|}
+\caption{Прямое сравнение при общем бюджете пациентов}\label{tab:coursework-14}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+N
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Текстовый SGD
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+LP+text, выбранный шаг
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+LP+text, 40 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text+, код
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text+, формулы
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Zero-shot
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+N
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Текстовый SGD
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+LP+text, выбранный шаг
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+LP+text, 40 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text+, код
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+SS-Text+, формулы
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Zero-shot
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+50 & 0,5362 & 0,5403 & 0,5410 & 0,5089 & 0,5087 & 0,4897 & 0,5603 \\
+\hline
+100 & 0,5614 & 0,5381 & 0,5388 & 0,5443 & 0,5447 & 0,5377 & 0,5603 \\
+\hline
+250 & 0,5825 & 0,5543 & 0,5645 & 0,5723 & 0,5716 & 0,5751 & 0,5603 \\
+\hline
+500 & 0,5979 & 0,5644 & 0,6005 & 0,5921 & 0,5914 & 0,5858 & 0,5603 \\
+\end{longtable}
+
+\subsection{Интервалы прямого сравнения}\label{ux438ux43dux442ux435ux440ux432ux430ux43bux44b-ux43fux440ux44fux43cux43eux433ux43e-ux441ux440ux430ux432ux43dux435ux43dux438ux44f}
+
+В таблице Δ --- разность текстового SGD и сравниваемого метода; приведены одновременные 95\% интервалы для всех 44 сравнений. Для строгого режима SS использует все N пациентов.
+
+Одновременные интервалы прямых сравнений сведены в таблице~\ref{tab:coursework-15}.\par\smallskip
+\begin{longtable}[]{|>{\raggedright\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1579}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.2105}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1579}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1579}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1579}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1579}}|}
+\caption{Одновременные интервалы прямого сравнения}\label{tab:coursework-15}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Режим
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+N
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ к LP+text {[}ДИ{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ к SS-Text {[}ДИ{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ к SS-Text+, код {[}ДИ{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ к SS-Text+, формулы {[}ДИ{]}
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Режим
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+N
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ к LP+text {[}ДИ{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ к SS-Text {[}ДИ{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ к SS-Text+, код {[}ДИ{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ к SS-Text+, формулы {[}ДИ{]}
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+Общая валидация & 50 & +0,0458 {[}+0,0102; +0,0815{]} & +0,0764 {[}+0,0109; +0,1420{]} & +0,0766 {[}+0,0139; +0,1394{]} & +0,0956 {[}+0,0380; +0,1533{]} \\
+\hline
+Общая валидация & 100 & +0,0477 {[}+0,0143; +0,0812{]} & +0,0496 {[}+0,0045; +0,0947{]} & +0,0492 {[}+0,0043; +0,0941{]} & +0,0562 {[}+0,0166; +0,0957{]} \\
+\hline
+Общая валидация & 250 & +0,0209 {[}−0,0075; +0,0492{]} & +0,0219 {[}−0,0157; +0,0595{]} & +0,0226 {[}−0,0156; +0,0607{]} & +0,0191 {[}−0,0139; +0,0522{]} \\
+\hline
+Общая валидация & 500 & −0,0050 {[}−0,0324; +0,0225{]} & +0,0078 {[}−0,0270; +0,0425{]} & +0,0085 {[}−0,0265; +0,0435{]} & +0,0141 {[}−0,0168; +0,0451{]} \\
+\hline
+Всего N & 50 & −0,0041 {[}−0,0428; +0,0346{]} & +0,0273 {[}−0,0052; +0,0597{]} & +0,0274 {[}−0,0068; +0,0617{]} & +0,0464 {[}+0,0006; +0,0923{]} \\
+\hline
+Всего N & 100 & +0,0233 {[}−0,0157; +0,0622{]} & +0,0171 {[}−0,0080; +0,0421{]} & +0,0167 {[}−0,0100; +0,0434{]} & +0,0237 {[}−0,0142; +0,0616{]} \\
+\hline
+Всего N & 250 & +0,0282 {[}−0,0110; +0,0674{]} & +0,0103 {[}−0,0129; +0,0334{]} & +0,0109 {[}−0,0148; +0,0366{]} & +0,0075 {[}−0,0210; +0,0360{]} \\
+\hline
+Всего N & 500 & +0,0335 {[}−0,0115; +0,0784{]} & +0,0058 {[}−0,0218; +0,0334{]} & +0,0065 {[}−0,0220; +0,0349{]} & +0,0121 {[}−0,0159; +0,0402{]} \\
+\end{longtable}
+
+Сопоставление методов при двух бюджетах разметки показано на рисунке~\ref{fig:comparison-budget}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{runs/coursework-figures/peer-budget.pdf}
+\caption{Текстовый SGD относительно LP+text-Bin при двух режимах бюджета. Отрезки --- одновременные 95\% ДИ для семейства 44 сравнений; перевыбираются экспертные пациенты и обучающие группы. Бюджеты показаны как отдельные категории.}\label{fig:comparison-budget}
+\end{figure}
+
+
+\subsection{Интерпретация и пределы сравнения}\label{ux438ux43dux442ux435ux440ux43fux440ux435ux442ux430ux446ux438ux44f-ux438-ux43fux440ux435ux434ux435ux43bux44b-ux441ux440ux430ux432ux43dux435ux43dux438ux44f}
+
+При общей валидации преимущество текстового SGD над LP+text-Bin при 50 и 100 обучающих пациентах сохраняется в одновременных интервалах. При 250 и 500 пациентах эти интервалы включают ноль. В строгом режиме ни один из четырёх интервалов сравнения с LP+text не исключает ноль. Следовательно, поддержка эффекта в режиме с большой валидацией не переносится автоматически на ограничение общего числа размеченных пациентов.
+
+Прямые сравнения не устанавливают универсальное превосходство текстовой инициализации. При общей валидации и 500 обучающих пациентах LP+text имеет более высокую точечную macro-AP, чем текстовый SGD. При строгом бюджете 50 пациентов LP+text также имеет более высокую точечную оценку, а zero-shot превосходит обе итерационные головы. Для строгого бюджета 500 фиксированный 40-й шаг LP+text даёт более высокую точечную AP, чем контрольная точка, выбранная по BCE, что показывает чувствительность оценки к правилу настройки. Эти наблюдения описательны; статистическая поддержка оценивается по интервалам таблицы.
+
+Изменение между режимами одновременно затрагивает состав обучающей части и критерий настройки. Оно не выделяет причинный эффект одной только стоимости валидации. Слабые оценки бинарных SS-переносов не доказывают неэффективность исходного многоклассового метода: изменены структура задачи и смысл отрицательных прототипов. Совпадение кодового переноса с исходником подтверждает корректность вычислений, но не устраняет ограничений адаптации.
+
+Одновременные интервалы таблицы~\ref{tab:coursework-15} учитывают 44 контраста этого прогона. Они не охватывают всю последовательность сравнений, выполненных на тех же экспертных пациентах.
+
+\section{Факторный анализ настройки}\label{ux43aux43eux43dux442ux440ux43eux43bux438ux440ux443ux435ux43cux430ux44f-ux43fux440ux43eux432ux435ux440ux43aux430-ux43eux431ux443ux447ux435ux43dux438ux44f-ux432ux430ux43bux438ux434ux430ux446ux438ux438-ux438-ux43aux440ux438ux442ux435ux440ux438ux44f}
+
+Полный факторный план 2×2×2 выполнен для опорных бюджетов B=50/100/250/500, прежних 24 групп и трёх повторов. Первый фактор --- первые \(\lfloor0{,}8B\rfloor\) либо \(B\) обучающих пациентов. Второй --- B/5 либо все 6\,453 пациента отдельной внутренней валидации. Для каждой группы малая валидация --- префикс фиксированной случайной перестановки общего валидационного пула; перестановка общая для всех методов, объёмов обучения и критериев, а префиксы вложены по B. Обучающие, валидационные и экспертные пациенты не пересекаются. Третий фактор --- выбор кандидата по AP либо BCE. B обозначает опорный уровень плана, а не общий лимит разметки: фактический бюджет ячейки равен обучению плюс валидации.
+
+Кандидаты текстового SGD: прежние 18 комбинаций скорости и L2, 40 обновлений. Кандидаты LP+text-Bin: прежние шаги 40/80/120/160/200. Для каждого объёма обучения модели обучены один раз, сохранены и повторно используются во всех вариантах валидации и критерия. Нормы, энкодер, промпты, seed и экспертная выборка не меняются. Выбор настроек всегда независим внутри группы и усредняет критерий трёх повторов; сведения из других групп для этого не используются.
+
+BCE усредняется по всем известным бинарным меткам. Для настройки по AP используются только признаки, у которых в данной валидации есть оба исхода; их набор одинаков для всех кандидатов. Если таких признаков нет, все кандидаты равны, выбирается первый без переключения на BCE. Для полностью пустой маски тот же порядок задан для BCE. При увеличении валидации AP может охватывать больше признаков, поэтому добавлен контроль: выбирать по AP на одном и том же наборе признаков, определённом малой валидацией. Это диагностическое дополнение выполнено после первых точечных оценок, без повторного обучения кандидатов. Основная экспертная метрика во всех случаях --- macro-AP всех пяти признаков.
+
+Рассматривается D=macro-AP(текстовый SGD)−macro-AP(LP+text-Bin). Главный эффект фактора --- средняя разность между его уровнями при равных весах остальных факторов; взаимодействия --- разности таких эффектов. Помимо семи контрастов D для каждого B рассчитаны три главных эффекта отдельно для каждого метода. Диагностический контроль общего набора AP-признаков добавляет три контраста размера валидации на B. Всего 64 оценки: 28 контрастов D, 24 главных эффекта методов и 12 диагностических. Использованы 2 000 общих парных перевыборок экспертных пациентов и обучающих групп, фиксированные три повтора и один одновременный 95\% интервал для всего семейства. Параметры в бутстрепе не переизбираются. Это исследовательский анализ на прежних 200 экспертных пациентах, а не независимое подтверждение.
+
+Взаимодействие валидации и критерия рассчитывается как разность эффектов увеличения валидации при BCE и AP с усреднением двух уровней обучения (таблица~{\ref{supp-tab:coursework-18}} электронного приложения~{\ref{supp-app:factor-details}}). В контроле состава признаков обе валидации оцениваются по набору, определённому малой подвыборкой; меняется только число пациентов. Его эффекты также усредняются по уровням обучения (таблица~{\ref{supp-tab:coursework-19}}).
+
+Размеры обучающей и валидационной частей для факторного плана приведены в таблице~\ref{tab:coursework-16}.\par\smallskip
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 1.8pt - 6\tabcolsep) * \real{0.2}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 1.8pt - 6\tabcolsep) * \real{0.4}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 1.8pt - 6\tabcolsep) * \real{0.4}}|}
+\caption{Матрица факторного плана}\label{tab:coursework-16}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Опорный B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Обучение: 80\% / 100\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Валидация: малая / большая
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Опорный B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Обучение: 80\% / 100\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Валидация: малая / большая
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+50 & 40 / 50 & 10 / 6453 \\
+\hline
+100 & 80 / 100 & 20 / 6453 \\
+\hline
+250 & 200 / 250 & 50 / 6453 \\
+\hline
+500 & 400 / 500 & 100 / 6453 \\
+\end{longtable}
+
+\subsection{Отдельные эффекты факторов}\label{ux43eux442ux434ux435ux43bux44cux43dux44bux435-ux44dux444ux444ux435ux43aux442ux44b-ux444ux430ux43aux442ux43eux440ux43eux432}
+
+Положительная оценка означает увеличение преимущества текста над LP+text; отрицательная --- уменьшение. Это не обязательно улучшение или ухудшение самого текстового классификатора. В скобках --- одновременные 95\% интервалы для всех 64 контрастов.
+
+Оценки основных эффектов факторов представлены в таблице~\ref{tab:coursework-17}.\par\smallskip
+\Needspace{11\baselineskip}
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.3077}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|}
+\caption{Оценки основных эффектов факторного плана}\label{tab:coursework-17}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Обучение: 100\% − 80\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Валидация: большая − малая
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Критерий: BCE − AP
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+B
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Обучение: 100\% − 80\%
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Валидация: большая − малая
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Критерий: BCE − AP
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+50 & +0,0051 {[}−0,0123; +0,0225{]} & +0,0078 {[}−0,0143; +0,0299{]} & −0,0380 {[}−0,0965; +0,0205{]} \\
+\hline
+100 & −0,0008 {[}−0,0156; +0,0140{]} & +0,0077 {[}−0,0068; +0,0222{]} & −0,0224 {[}−0,0658; +0,0209{]} \\
+\hline
+250 & −0,0009 {[}−0,0180; +0,0162{]} & +0,0002 {[}−0,0112; +0,0116{]} & +0,0051 {[}−0,0264; +0,0366{]} \\
+\hline
+500 & −0,0042 {[}−0,0157; +0,0073{]} & −0,0027 {[}−0,0113; +0,0059{]} & +0,0334 {[}+0,0028; +0,0640{]} \\
+\end{longtable}
+
+Оценки основных эффектов факторного плана представлены на рисунке~\ref{fig:factor-effects}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{runs/coursework-figures/factor-effects.pdf}
+\caption{Основные эффекты факторов на разность macro-AP текстового SGD и LP+text-Bin. Отрезки --- одновременные 95\% ДИ для семейства 64 контрастов. Положительный эффект означает увеличение относительного преимущества текста.}\label{fig:factor-effects}
+\end{figure}
+
+
+\subsection{Интерпретация факторных эффектов}\label{ux447ux442ux43e-ux443ux441ux442ux430ux43dux43eux432ux438ux43b-ux43aux43eux43dux442ux440ux43eux43bux44c}
+
+При B=100 обнаружено взаимодействие валидации и критерия: изменение эффекта большой валидации при переходе от AP к BCE равно −0,0233 {[}−0,0449; −0,0017{]} macro-AP. При AP увеличение валидации даёт положительную точечную разность D, при BCE --- небольшую отрицательную; формальный интервал относится к разности этих эффектов, а не доказывает каждый из них по отдельности.
+
+При B=500 переход от AP к BCE меняет преимущество текста на +0,0334 {[}+0,0028; +0,0640{]}. При этом собственная AP текстового SGD меняется на −0,0010 {[}−0,0216; +0,0197{]}, а AP LP+text --- на −0,0344 {[}−0,0574; −0,0113{]}. Следовательно, увеличение относительного преимущества здесь связано с ухудшением ранжирования LP+text, а не с установленным улучшением текстового SGD. Для всех четырёх B отдельные усреднённые эффекты увеличения обучения и размера валидации, как на D, так и на AP каждого метода, имеют интервалы, включающие ноль. Это не устанавливает их отсутствия: обучение меняется лишь с 80\% до 100\%, а оценочная выборка мала. Контроль общего набора AP-признаков сохраняет положительные точечные эффекты валидации при B=50 и B=100, но его одновременные интервалы также включают ноль. Поэтому нельзя уверенно объяснить различие исходных режимов одной только величиной валидации или только охватом признаков.
+
+Факторный план оценивает эффекты внутри заданных условий, но отличается от исходных протоколов прямого сравнения. Во всех его ячейках параметры выбираются независимо по группам, а малая валидация берётся из отдельного пула вместо суффикса обучающей группы. Контраст AP/BCE охватывает одновременно функцию оценки и веса признаков. Фиксация набора признаков устраняет различие их охвата, сохраняя шум малой валидации. Поэтому усреднённые эффекты этого плана нельзя использовать как точное разложение разности двух исходных режимов.
+
+
+\section{Внешняя оценка на ChestX-Det}\label{ux43dux435ux437ux430ux432ux438ux441ux438ux43cux430ux44f-ux43eux446ux435ux43dux43aux430-ux43dux430-chestx-det}
+
+Внешняя оценка использует 553 снимка ChestX-Det и четыре общих признака; состав набора и правило получения бинарных меток описаны в разделе~\ref{ux434ux430ux43dux43dux44bux435}.
+
+Для переноса восстановлены те же головы, что и в сравнении CheXpert: по 72 головы каждого метода и режима. Совпадение всех исходных прогнозов проверено с допуском \(10^{-10}\). При общей валидации обучение использует 100 пациентов, настройка --- 6\,453; при полном лимите оба метода обучаются на 80 пациентах, а параметры выбираются на оставшихся 20. Настройки повторно не подбираются по внешним меткам. Поскольку внешний набор уже использовался в исследовании, эта корректирующая оценка также имеет исследовательский статус.
+
+Сводные разности приведены в таблице~\ref{tab:coursework-20}; macro-AP усредняет четыре признака и метрики отдельных голов.
+
+\begin{longtable}[]{|>{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2143}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2857}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2857}}|
+  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2143}}|}
+\caption{Внешняя оценка на ChestX-Det}\label{tab:coursework-20}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Режим
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ на CheXpert, четыре признака
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ на ChestX-Det
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Одновременный 95\% ДИ
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Режим
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ на CheXpert, четыре признака
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ на ChestX-Det
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Одновременный 95\% ДИ
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+Общая валидация & +0,0446 & +0,0561 & {[}+0,0312; +0,0810{]} \\
+\hline
+Всего 100 пациентов & +0,0244 & +0,0322 & {[}+0,0114; +0,0530{]} \\
+\end{longtable}
+
+Разность эффектов двух режимов равна +0,0239, одновременный 95\% ДИ {[}+0,0061; +0,0417{]}. Интервалы построены по 2\,000 общим перевыборкам снимков и обучающих групп с поправкой на семейство трёх контрастов: два эффекта методов и их разность. Порядки оптимизации и выбранные параметры фиксированы. Для обоих режимов нижние границы положительны (рисунок~\ref{fig:external-effects}).
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{runs/coursework-figures/external-effects.pdf}
+\caption{Разность macro-AP текстового SGD и LP+text-Bin на ChestX-Det. Отрезки --- одновременные 95\% ДИ для трёх внешних контрастов; перевыбираются снимки и обучающие группы, настройки фиксированы.}\label{fig:external-effects}
+\end{figure}
+
+Поклассовые AP и состав оценочной выборки приведены в таблице~\ref{tab:coursework-25}; значения являются описательными, без отдельных проверок значимости.
+
+\Needspace{11\baselineskip}
+\begin{longtable}{|>{\raggedright\arraybackslash}p{(\columnwidth - 2.8000000000000003pt - 12\tabcolsep) * \real{0.21}}|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.8000000000000003pt - 12\tabcolsep) * \real{0.19}}|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.8000000000000003pt - 12\tabcolsep) * \real{0.15}}|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.8000000000000003pt - 12\tabcolsep) * \real{0.15}}|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.8000000000000003pt - 12\tabcolsep) * \real{0.15}}|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.8000000000000003pt - 12\tabcolsep) * \real{0.15}}|}
+\caption{Поклассовая AP на ChestX-Det}\label{tab:coursework-25}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering Признак\end{minipage} & \begin{minipage}[b]{\linewidth}\centering Положительные / отрицательные\end{minipage} & \begin{minipage}[b]{\linewidth}\centering Текст, общая валидация\end{minipage} & \begin{minipage}[b]{\linewidth}\centering LP+text, общая валидация\end{minipage} & \begin{minipage}[b]{\linewidth}\centering Текст, 80/20\end{minipage} & \begin{minipage}[b]{\linewidth}\centering LP+text, 80/20\end{minipage} \\
+\hline\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering Признак\end{minipage} & \begin{minipage}[b]{\linewidth}\centering Положительные / отрицательные\end{minipage} & \begin{minipage}[b]{\linewidth}\centering Текст, общая валидация\end{minipage} & \begin{minipage}[b]{\linewidth}\centering LP+text, общая валидация\end{minipage} & \begin{minipage}[b]{\linewidth}\centering Текст, 80/20\end{minipage} & \begin{minipage}[b]{\linewidth}\centering LP+text, 80/20\end{minipage} \\
+\hline\endhead
+\hline\endlastfoot
+
+Ателектаз & 48 / 505 & 0,1260 & 0,0993 & 0,1284 & 0,0979 \\
+\hline
+Кардиомегалия & 70 / 483 & 0,5556 & 0,4049 & 0,4479 & 0,4020 \\
+\hline
+Консолидация & 293 / 260 & 0,7358 & 0,7356 & 0,7383 & 0,7271 \\
+\hline
+Плевральный выпот & 256 / 297 & 0,8086 & 0,7619 & 0,8005 & 0,7593 \\
+\end{longtable}
+
+На ChestX-Det при общей валидации прирост AP наиболее выражен для кардиомегалии (+0,1507), а для консолидации близок к нулю (+0,0002). AP ателектаза у текстовой головы составляет лишь 0,1260. Эти различия ограничивают интерпретацию положительного среднего эффекта: его величина и исходное качество существенно зависят от признака.
+
+Идентификаторы пациентов ChestX-Det в использованных артефактах неизвестны. Бутстреп предполагает независимость снимков; несколько снимков одного пациента могли бы привести к недооценке неопределённости. Разметка локальных находок и частоты признаков отличаются от CheXpert, что препятствует прямому сравнению абсолютных AP двух наборов.
+
+\section{Частичная тонкая настройка BiomedCLIP}\label{sec:partial-finetuning-results}
+\input{runs/encoder-finetuning/results.tex}
+
+\section{Ограничения и продолжение исследования}\label{ux43eux433ux440ux430ux43dux438ux447ux435ux43dux438ux44f-ux438-ux43fux440ux43eux434ux43eux43bux436ux435ux43dux438ux435-ux438ux441ux441ux43bux435ux434ux43eux432ux430ux43dux438ux44f}
+
+Исследование охватывает один энкодер и пять признаков CheXpert. Новые обучающие группы проверяют чувствительность к составу обучения, но все дополнительные оценки используют прежних экспертных пациентов. Поправки внутри отдельных семейств не учитывают всю историю выбора сравнений; интервалы при фиксированных настройках не охватывают повторный подбор гиперпараметров.
+
+Исключение неизвестных меток оценивает риск по наблюдаемым значениям и не устраняет возможную связь пропусков с клиническим состоянием. При замене пустых значений отрицательными одновременно меняются слабые метки и нормировка градиента; отдельный эффект отрицательных примеров не идентифицирован. Калибровка и ошибки при клинических порогах не оценивались.
+
+Внешняя оценка охватывает четыре признака ChestX-Det и предполагает независимость снимков; пациентская кластеризация неизвестна. Повторное извлечение воспроизвело все 553 вектора без численного расхождения. Первоначальный манифест извлечения по-прежнему отсутствует, поэтому историческая документация запуска остаётся неполной (приложение~\ref{app:reproducibility}).
+
+Сравнения LP+text и SS-Text относятся к бинарным адаптациям, а не к исходным многоклассовым задачам {[}12{]}, {[}13{]}. Метод выбора из работы {[}7{]} не воспроизведён. Полная настройка визуального и обучение текстового энкодера не выполнялись. Бюджет одной группы не отражает стоимости всех обучающих групп и общей валидации; экономия общей разметки и времени не установлена.
+
+Продолжение требует независимой внешней выборки и сравнения с полной тонкой настройкой при равной стоимости разметки. Семейства контрастов, показатели калибровки и клинические пороги следует определить до оценки.

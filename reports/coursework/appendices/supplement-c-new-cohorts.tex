@@ -1,0 +1,47 @@
+\appendixheading{В}{Проверка границы на новых обучающих группах}\label{app:new-cohorts}
+
+При 320 обновлениях сравнение повторено на 24 новых группах CheXpert, не пересекающихся с предыдущими обучающими группами. Вложенные бюджеты составляют 200, 225 и 250 пациентов. BiomedCLIP фиксирован; скорость обучения --- 0,5, L2 --- 0,001, батч --- 64; используются три общих порядка батчей. Парный бутстреп пересэмплирует прежних экспертных пациентов и новые обучающие группы; одновременное покрытие относится к трём бюджетам.
+
+Сопоставление прежних и новых групп приведено в таблице~\ref{tab:coursework-24}.\par\smallskip
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|}
+\caption{Проверка эффекта на новых группах пациентов}\label{tab:coursework-24}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Ранее: Δ macro-AP {[}одновременный 95\% интервал{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Новые группы: Δ macro-AP {[}одновременный 95\% интервал{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Групп с Δ \textgreater{} 0
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Ранее: Δ macro-AP {[}одновременный 95\% интервал{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Новые группы: Δ macro-AP {[}одновременный 95\% интервал{]}
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Групп с Δ \textgreater{} 0
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+200 & +0,0134 {[}+0,0009; +0,0259{]} & +0,0114 {[}+0,0010; +0,0219{]} & 24 из 24 \\
+\hline
+225 & +0,0129 {[}+0,0001; +0,0256{]} & +0,0113 {[}+0,0010; +0,0217{]} & 23 из 24 \\
+\hline
+250 & +0,0115 {[}−0,0013; +0,0244{]} & +0,0124 {[}+0,0020; +0,0227{]} & 23 из 24 \\
+\end{longtable}
+
+На новых обучающих группах нижние границы всех трёх одновременных интервалов положительны. При 225 пациентах разность равна +0,0113 macro-AP, ДИ {[}+0,0010; +0,0217{]}. Положительный результат получен и при 250 пациентах, хотя исходный интервал включал ноль. Семейство сравнений сокращено с 35 до трёх: изменение значимости нельзя объяснять только составом групп. Следовательно, резкая граница исчезновения эффекта между 225 и 250 пациентами не установлена. Экспертная выборка остаётся прежней.

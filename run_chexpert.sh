@@ -52,6 +52,6 @@ for profile in pilot full; do
         continue
     fi
     echo "Running $profile"
-    "$python_bin" -u medembed.py run --root "$dataset" \
+    "$python_bin" -u -m medembed run --root "$dataset" \
         --output "runs/$profile" --profile "$profile" --device cpu
 done

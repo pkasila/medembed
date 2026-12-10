@@ -3,3 +3,4 @@ scipy==1.15.3
 scikit-learn==1.6.1
 matplotlib==3.10.3
 Pillow==11.3.0
+threadpoolctl==3.8.0

@@ -1,0 +1,34 @@
+\appendixheading{Е}{Предобработка снимков и текстовые запросы}\label{app:input-protocol}
+
+Используется оценочное преобразование OpenCLIP для зафиксированной версии BiomedCLIP: перевод в RGB, бикубическое масштабирование короткой стороны до 224 пикселей с сохранением пропорций и центральная обрезка 224×224. Значения каналов переводятся в диапазон [0; 1] и нормируются как \((v-\mu)/\sigma\), где \(\mu=(0{,}48145466;\,0{,}4578275;\,0{,}40821073)\), \(\sigma=(0{,}26862954;\,0{,}26130258;\,0{,}27577711)\). Случайные преобразования и дополнительная коррекция контраста отсутствуют.
+
+Для выбора одного снимка на пациента используются seed 320 (обучение) и 321 (внутренняя валидация). Применяется штатный токенизатор PubMedBERT с длиной контекста 256 токенов. Манифесты приведены в приложении~{\ref{main-app:reproducibility}} основного текста.
+
+Краткая пара состоит из строк «\texttt{Chest X-ray with \{q\}.}» и «\texttt{Chest X-ray without \{q\}.}». Развёрнутая пара строится по шаблону «\texttt{Chest X-ray showing \{d\}.}». Подстановки \(q\) и положительного и отрицательного описаний \(d\) даны в таблице~\ref{tab:input-prompts}; регистр и пунктуация сохраняются. Основные эксперименты, включая частичную настройку, используют краткую пару.
+
+\begin{longtable}{|>{\raggedright\arraybackslash}p{(\columnwidth - 1.6pt - 6\tabcolsep) * \real{0.24}}|>{\raggedright\arraybackslash}p{(\columnwidth - 1.6pt - 6\tabcolsep) * \real{0.38}}|>{\raggedright\arraybackslash}p{(\columnwidth - 1.6pt - 6\tabcolsep) * \real{0.38}}|}
+\caption{Содержимое кратких и развёрнутых текстовых запросов}\label{tab:input-prompts}\\
+\hline
+Подстановка q & Описание присутствия & Описание отсутствия \\
+\hline
+
+\endfirsthead
+\continuedtableheading
+\hline
+Подстановка q & Описание присутствия & Описание отсутствия \\
+\hline
+
+\endhead
+\hline
+\endlastfoot
+atelectasis & visible loss of lung volume with bandlike or lobar opacity & preserved lung volumes with no focal plate-like or lobar collapse \\
+\hline
+cardiomegaly & an enlarged cardiac silhouette & a cardiac silhouette within normal size limits \\
+\hline
+consolidation & a confluent airspace opacity consistent with consolidation & no focal confluent airspace opacity \\
+\hline
+pulmonary edema & interstitial or alveolar opacities consistent with pulmonary edema & no interstitial or alveolar signs of pulmonary edema \\
+\hline
+pleural effusion & fluid in the pleural space with blunting of a costophrenic angle & sharp costophrenic angles with no visible pleural fluid \\
+\hline
+\end{longtable}

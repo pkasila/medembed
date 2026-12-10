@@ -1,0 +1,137 @@
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\setdefaultlanguage{russian}
+\setotherlanguage{english}
+\setmainfont{Liberation Serif}
+\setsansfont{Liberation Sans}
+\setmonofont{Liberation Mono}
+\usepackage[a4paper,left=30mm,right=10mm,top=20mm,bottom=20mm]{geometry}
+\usepackage{setspace}
+\onehalfspacing
+\setlength{\parindent}{1.25cm}
+\setlength{\parskip}{0pt}
+\clubpenalty=10000
+\widowpenalty=10000
+\displaywidowpenalty=10000
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{chngcntr}
+\usepackage{longtable,booktabs,array,tabularx,calc}
+\AtBeginEnvironment{longtable}{\small\setlength{\tabcolsep}{3pt}}
+\makeatletter
+\newcommand{\continuedtableheading}{%
+  \multicolumn{\LT@cols}{@{}l@{}}{\small Продолжение таблицы \thetable}\\}
+\makeatother
+\usepackage{float}
+\usepackage[section]{placeins}
+\usepackage{needspace}
+\usepackage{caption}
+\DeclareCaptionLabelSeparator{longdash}{\space---\space}
+\DeclareCaptionLabelFormat{russianfigure}{Рисунок~#2}
+\captionsetup[table]{position=top,skip=4pt,font=small,labelfont=normalfont,textfont=normalfont,labelsep=longdash,justification=raggedright,singlelinecheck=false}
+\captionsetup[figure]{skip=4pt,font=small,labelfont=normalfont,textfont=normalfont,labelsep=longdash,labelformat=russianfigure,justification=centering,singlelinecheck=false}
+\usepackage{enumitem}
+\setlist{topsep=3pt,itemsep=1pt,parsep=0pt}
+\setlist[enumerate,1]{
+  label=\arabic*),
+  leftmargin=0pt,
+  labelwidth=1em,
+  labelsep=0.35em,
+  itemindent=\dimexpr\parindent+1em+0.35em\relax,
+  align=right
+}
+\usepackage{titlesec}
+\usepackage{titletoc}
+\titleformat{\chapter}[display]
+  {\normalfont\bfseries\centering\fontsize{16}{20}\selectfont}
+  {ГЛАВА \thechapter}{0.5em}{\MakeUppercase}
+\titleformat{name=\chapter,numberless}[display]
+  {\normalfont\bfseries\centering\fontsize{16}{20}\selectfont}
+  {}{0pt}{\MakeUppercase}
+\titleformat{\section}
+  {\normalfont\bfseries\fontsize{15}{18}\selectfont}
+  {\thesection}{0.75em}{}
+\titleformat{\subsection}
+  {\normalfont\bfseries\fontsize{14}{18}\selectfont}
+  {\thesubsection}{0.75em}{}
+\titleformat{\subsubsection}
+  {\normalfont\bfseries\fontsize{14}{18}\selectfont}
+  {\thesubsubsection}{0.75em}{}
+\titlespacing{\chapter}{0pt}{0pt}{24pt}
+\titlespacing{\section}{\parindent}{24pt}{18pt}
+\titlespacing{\subsection}{\parindent}{18pt}{12pt}
+\titlespacing{\subsubsection}{\parindent}{18pt}{12pt}
+\newlength{\tocchapterlabelwidth}
+\setlength{\tocchapterlabelwidth}{5.25em}
+\titlecontents{chapter}[\tocchapterlabelwidth]
+  {\addvspace{6pt}\bfseries}
+  {\contentslabel[ГЛАВА \thecontentslabel]{\tocchapterlabelwidth}}
+  {\hspace*{-\tocchapterlabelwidth}
+   \hangindent=0pt}
+  {\titlerule*[0.8pc]{.}\contentspage}
+\titlecontents{section}[5em]
+  {\addvspace{2pt}}
+  {\contentslabel{3em}}
+  {}
+  {\titlerule*[0.8pc]{.}\contentspage}
+\titlecontents{subsection}[7em]
+  {\addvspace{1pt}}
+  {\contentslabel{3em}}
+  {}
+  {\titlerule*[0.8pc]{.}\contentspage}
+\contentsuse{appendix}{toc}
+\titlecontents{appendix}[0pt]
+  {\addvspace{6pt}\bfseries}
+  {}
+  {}
+  {\titlerule*[0.8pc]{.}\contentspage}
+\makeatletter
+\newcommand*{\toclevel@appendix}{0}
+\makeatother
+\usepackage{xr-hyper}
+\externaldocument[\externalprefix]{\externalfile}
+\usepackage[unicode,hidelinks]{hyperref}
+\usepackage{xurl}
+\hypersetup{pdftitle={\reporttitle},pdfauthor={Косило Павел Андреевич},pdflang={ru-RU}}
+\usepackage{fancyhdr}
+\pagestyle{fancy}
+\fancyhf{}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0pt}
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\counterwithin{table}{chapter}
+\counterwithin{figure}{chapter}
+\renewcommand{\contentsname}{ОГЛАВЛЕНИЕ}
+\renewcommand{\figurename}{Рисунок}
+\renewcommand{\tablename}{Таблица}
+\AtBeginDocument{\renewcommand{\figurename}{Рисунок}}
+\renewcommand{\arraystretch}{1.12}
+\newcommand{\real}[1]{#1}
+\providecommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\newcounter{appendixref}
+\renewcommand{\theappendixref}{\arabic{appendixref}}
+\DeclareRobustCommand{\appendixtocentry}[2]{%
+  \makebox[9.5em][l]{ПРИЛОЖЕНИЕ #1.}#2%
+}
+\pdfstringdefDisableCommands{%
+  \def\appendixtocentry#1#2{ПРИЛОЖЕНИЕ #1. #2}%
+}
+\newcommand{\appendixheading}[2]{%
+  \clearpage
+  \renewcommand{\thetable}{#1.\arabic{table}}%
+  \setcounter{table}{0}%
+  \renewcommand{\thefigure}{#1.\arabic{figure}}%
+  \setcounter{figure}{0}%
+  \renewcommand{\theHtable}{appendix.\arabic{appendixref}.\arabic{table}}%
+  \renewcommand{\theHfigure}{appendix.\arabic{appendixref}.\arabic{figure}}%
+  \renewcommand{\theappendixref}{#1}%
+  \refstepcounter{appendixref}%
+  \phantomsection
+  \addcontentsline{toc}{appendix}{\appendixtocentry{#1}{#2}}%
+  \noindent\hfill{\bfseries\fontsize{16}{20}\selectfont ПРИЛОЖЕНИЕ #1}\par
+  \noindent{\centering\bfseries\fontsize{16}{20}\selectfont #2\par}%
+  \vspace{1.5\baselineskip}%
+}
+
+\emergencystretch=2em

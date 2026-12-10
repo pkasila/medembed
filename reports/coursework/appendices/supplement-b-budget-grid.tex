@@ -1,0 +1,168 @@
+\appendixheading{Б}{Сетки бюджетов и числа обновлений}\label{app:budget-refinement}
+
+\section*{Основная сетка бюджетов и шагов}
+
+В таблице~\ref{tab:coursework-08} приведены все 20 ячеек исходного сравнения текстового и нулевого стартов при общих настройках. Обычные интервалы относятся к одной ячейке; одновременные --- ко всему семейству 20 сравнений.
+
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|}
+\caption{Разность macro-AP по бюджету и числу шагов}\label{tab:coursework-08}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Шаги SGD
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Обычный 95\% ДИ
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Одновре\-менный 95\% ДИ
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Группы с Δ \textgreater{} 0
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Пациенты
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Шаги SGD
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Δ macro-AP
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Обычный 95\% ДИ
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Одновре\-менный 95\% ДИ
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+Группы с Δ \textgreater{} 0
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+50 & 8 & +0,0959 & {[}+0,0455; +0,1422{]} & {[}+0,0325; +0,1593{]} & 24 из 24 \\
+\hline
+50 & 40 & +0,0812 & {[}+0,0484; +0,1104{]} & {[}+0,0407; +0,1218{]} & 24 из 24 \\
+\hline
+50 & 80 & +0,0637 & {[}+0,0393; +0,0852{]} & {[}+0,0339; +0,0935{]} & 24 из 24 \\
+\hline
+50 & 160 & +0,0456 & {[}+0,0283; +0,0607{]} & {[}+0,0248; +0,0664{]} & 24 из 24 \\
+\hline
+50 & 320 & +0,0291 & {[}+0,0181; +0,0391{]} & {[}+0,0156; +0,0426{]} & 24 из 24 \\
+\hline
+100 & 8 & +0,0626 & {[}+0,0167; +0,1068{]} & {[}+0,0037; +0,1215{]} & 24 из 24 \\
+\hline
+100 & 40 & +0,0547 & {[}+0,0255; +0,0826{]} & {[}+0,0173; +0,0921{]} & 24 из 24 \\
+\hline
+100 & 80 & +0,0413 & {[}+0,0201; +0,0612{]} & {[}+0,0142; +0,0683{]} & 24 из 24 \\
+\hline
+100 & 160 & +0,0297 & {[}+0,0149; +0,0434{]} & {[}+0,0111; +0,0484{]} & 24 из 24 \\
+\hline
+100 & 320 & +0,0193 & {[}+0,0096; +0,0282{]} & {[}+0,0070; +0,0317{]} & 24 из 24 \\
+\hline
+250 & 8 & +0,0391 & {[}−0,0061; +0,0842{]} & {[}−0,0191; +0,0974{]} & 24 из 24 \\
+\hline
+250 & 40 & +0,0305 & {[}+0,0020; +0,0606{]} & {[}−0,0071; +0,0681{]} & 24 из 24 \\
+\hline
+250 & 80 & +0,0229 & {[}+0,0019; +0,0445{]} & {[}−0,0046; +0,0504{]} & 24 из 24 \\
+\hline
+250 & 160 & +0,0176 & {[}+0,0022; +0,0324{]} & {[}−0,0021; +0,0373{]} & 24 из 24 \\
+\hline
+250 & 320 & +0,0115 & {[}+0,0011; +0,0215{]} & {[}−0,0018; +0,0248{]} & 24 из 24 \\
+\hline
+500 & 8 & +0,0307 & {[}−0,0150; +0,0759{]} & {[}−0,0281; +0,0895{]} & 24 из 24 \\
+\hline
+500 & 40 & +0,0207 & {[}−0,0078; +0,0520{]} & {[}−0,0181; +0,0594{]} & 24 из 24 \\
+\hline
+500 & 80 & +0,0170 & {[}−0,0040; +0,0395{]} & {[}−0,0111; +0,0452{]} & 24 из 24 \\
+\hline
+500 & 160 & +0,0135 & {[}−0,0022; +0,0287{]} & {[}−0,0065; +0,0335{]} & 24 из 24 \\
+\hline
+500 & 320 & +0,0100 & {[}−0,0010; +0,0205{]} & {[}−0,0040; +0,0241{]} & 24 из 24 \\
+\end{longtable}
+
+\section*{Уточнение в диапазоне 100--250 пациентов}
+
+В исходной сетке между 100 и 250 пациентами был разрыв в 150 пациентов. В уточняющем прогоне добавлены бюджеты 125, 150, 175, 200 и 225 пациентов. Обе головы обучались на вложенных подвыборках тех же 24 групп с теми же тремя порядками батчей, замороженным BiomedCLIP и параметрами SGD. Для 100 и 250 пациентов использованы сохранённые прогнозы. Парный бутстреп применён совместно ко всем 35 ячейкам, включая оба края диапазона, с теми же 5 000 перевыборками групп и пациентов оценки. Это дополнительный анализ диапазона, выбранного по исходным результатам на CheXpert.
+
+В ячейках приведены разности macro-AP «текстовый минус нулевой старт» и одновременные 95\% интервалы. Жирным выделены ячейки с положительной нижней границей.
+
+Полная сетка оценок приведена в таблице~\ref{tab:coursework-23}.\par\smallskip
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|}
+\caption{Одновременные интервалы по бюджету и числу шагов}\label{tab:coursework-23}\\
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Бюджет пациентов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+8 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+40 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+80 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+160 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+320 шагов
+\end{minipage} \\
+\hline
+\endfirsthead
+\continuedtableheading
+\hline
+\begin{minipage}[b]{\linewidth}\centering
+Бюджет пациентов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+8 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+40 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+80 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+160 шагов
+\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+320 шагов
+\end{minipage} \\
+\hline
+\endhead
+\hline
+\endlastfoot
+
+
+100 & \textbf{+0,0626 {[}+0,0056; +0,1196{]}} & \textbf{+0,0547 {[}+0,0184; +0,0910{]}} & \textbf{+0,0413 {[}+0,0151; +0,0675{]}} & \textbf{+0,0297 {[}+0,0117; +0,0478{]}} & \textbf{+0,0193 {[}+0,0074; +0,0313{]}} \\
+\hline
+125 & +0,0489 {[}−0,0078; +0,1056{]} & \textbf{+0,0414 {[}+0,0059; +0,0770{]}} & \textbf{+0,0312 {[}+0,0053; +0,0571{]}} & \textbf{+0,0231 {[}+0,0053; +0,0409{]}} & \textbf{+0,0153 {[}+0,0034; +0,0272{]}} \\
+\hline
+150 & +0,0472 {[}−0,0088; +0,1033{]} & \textbf{+0,0401 {[}+0,0048; +0,0755{]}} & \textbf{+0,0299 {[}+0,0044; +0,0554{]}} & \textbf{+0,0216 {[}+0,0037; +0,0394{]}} & \textbf{+0,0140 {[}+0,0022; +0,0257{]}} \\
+\hline
+175 & +0,0429 {[}−0,0132; +0,0990{]} & \textbf{+0,0369 {[}+0,0015; +0,0724{]}} & \textbf{+0,0279 {[}+0,0021; +0,0537{]}} & \textbf{+0,0208 {[}+0,0025; +0,0391{]}} & \textbf{+0,0137 {[}+0,0016; +0,0257{]}} \\
+\hline
+200 & +0,0517 {[}−0,0046; +0,1079{]} & \textbf{+0,0368 {[}+0,0009; +0,0727{]}} & \textbf{+0,0271 {[}+0,0010; +0,0531{]}} & \textbf{+0,0202 {[}+0,0015; +0,0388{]}} & \textbf{+0,0134 {[}+0,0009; +0,0259{]}} \\
+\hline
+225 & +0,0417 {[}−0,0148; +0,0982{]} & +0,0325 {[}−0,0037; +0,0688{]} & +0,0241 {[}−0,0022; +0,0504{]} & +0,0182 {[}−0,0005; +0,0370{]} & \textbf{+0,0129 {[}+0,0001; +0,0256{]}} \\
+\hline
+250 & +0,0391 {[}−0,0173; +0,0956{]} & +0,0305 {[}−0,0059; +0,0669{]} & +0,0229 {[}−0,0037; +0,0496{]} & +0,0176 {[}−0,0015; +0,0367{]} & +0,0115 {[}−0,0013; +0,0244{]} \\
+\end{longtable}
+
+После 8 шагов интервал впервые включает ноль между 100 и 125 пациентами. После 40, 80 и 160 шагов переход наблюдается между 200 и 225 пациентами. После 320 шагов интервал остаётся выше нуля при 225 пациентах, однако его нижняя граница составляет лишь около +0,0001 macro-AP. При 250 пациентах все пять одновременных интервалов включают ноль.
+
+Во всех 35 ячейках точечная разность положительна. Переходы нижней границы интервала через ноль описывают дискретную сетку на одной экспертной выборке; они зависят от числа шагов и не задают универсального порога объёма разметки.
+
+Динамика разностей macro-AP на промежуточных бюджетах показана на рисунке~\ref{fig:appendix-budget-grid}.
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=\textwidth]{runs/coursework-figures/zero-grid-refinement.pdf}
+\caption{Уточняющая сетка разностей macro-AP текстового и нулевого стартов. Звёздочка --- положительная нижняя граница одновременного 95\% ДИ для семейства 35 ячеек. Цветовая шкала совпадает с основной сеткой.}\label{fig:appendix-budget-grid}
+\end{figure}

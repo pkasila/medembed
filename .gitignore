@@ -15,3 +15,5 @@ backups/
 *.pdf
 *.pptx
 /demo-*.png
+/reports/coursework/build/
+*.egg-info/
