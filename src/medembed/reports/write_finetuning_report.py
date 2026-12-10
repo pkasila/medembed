@@ -72,7 +72,6 @@ def main():
 '''
     text+=table('Macro-AP и macro-AUROC при фиксированном энкодере и частичной настройке','tab:finetuning-quality',
                 ['Вариант адаптации','CheXpert AP','CheXpert AUROC','ChestX-Det AP','ChestX-Det AUROC'],rows,[.36,.16,.16,.16,.16],keep_space=r'12\baselineskip')
-    text+='При текстовой инициализации разность частичной настройки и фиксированного энкодера на CheXpert составляет '+num(primary['expert']['estimate'],signed=True)+' macro-AP, одновременный 95\\% ДИ '+ci(primary['expert']['simultaneous_ci_95'])+'; '+direction(primary['expert'])+'. На ChestX-Det соответствующая разность равна '+num(primary['external']['estimate'],signed=True)+', ДИ '+ci(primary['external']['simultaneous_ci_95'])+'; '+direction(primary['external'])+'. Обе оценки относятся к моделям, выбранным по внутренней валидации CheXpert.\n\n'
     pairs={m:(choices[m]['rate'],choices[m]['epoch']) for m in METHODS}
     common=['frozen_random','frozen_text','partial_random']
     if len(set(pairs[m] for m in common))==1:
@@ -97,6 +96,13 @@ def main():
     text+='Таблица~\\ref{tab:finetuning-contrasts} содержит разности выбранных процедур: эффект режима при каждом старте, эффект текста внутри частичной настройки и их взаимодействие. Приближённое одновременное покрытие относится к восьми сравнениям двух наборов.\n\n'
     text+=table('Разности macro-AP в эксперименте частичной настройки','tab:finetuning-contrasts',
                 ['Набор и контраст','Δ macro-AP','Обычный 95\\% ДИ','Одновременный 95\\% ДИ'],rows,[.4,.12,.24,.24])
+    text += (
+        'При текстовом старте разность частичной настройки и фиксированного энкодера '
+        f"составила {num(primary['expert']['estimate'], signed=True)} macro-AP на CheXpert "
+        f"и {num(primary['external']['estimate'], signed=True)} на ChestX-Det. "
+        f"На CheXpert {direction(primary['expert'])}, "
+        f"на ChestX-Det {direction(primary['external'])}.\n\n"
+    )
     text+=r'''\begin{figure}[htbp]
 \centering
 \includegraphics[width=\textwidth]{runs/coursework-figures/finetuning-effects.pdf}
@@ -123,17 +129,43 @@ def main():
         text+='На ChestX-Det точечная macro-AUROC при частичной настройке ниже: '+num(external_auc)+' против '+num(frozen_auc)+' у фиксированного энкодера. Поэтому положительная точечная разность AP не означает согласованного улучшения обеих метрик. Интервальное сравнение в этой серии выполнено только для macro-AP.\n\n'
     text=re.sub(r'\\ref\{supp-[^}]+\}',lambda m:'{'+m[0]+'}',text)
     (OUT/'results.tex').write_text(text)
-    summary='В дополнительном эксперименте с AdamW разность macro-AP частичной настройки последнего блока и фиксированного энкодера при текстовой инициализации составила '+num(primary['expert']['estimate'],signed=True)+' на CheXpert и '+num(primary['external']['estimate'],signed=True)+' на ChestX-Det. Одновременные 95\\% ДИ равны '+ci(primary['expert']['simultaneous_ci_95'])+' и '+ci(primary['external']['simultaneous_ci_95'])+'. Для CheXpert '+direction(primary['expert'])+', для ChestX-Det '+direction(primary['external'])+'. Сравниваются выбранные процедуры при 500 обучающих пациентах; различаются и обучаемые параметры, и выбранные скорости и эпохи. Поэтому оценка не изолирует причинный эффект размораживания блока.\n\n'
-    if external_auc<frozen_auc:summary+='На внешнем наборе точечная macro-AUROC уменьшилась; общий вывод о внешнем улучшении по этим данным не установлен.\n\n'
+    expert_interaction = lookup['expert', 'interaction']
+    external_interaction = lookup['external', 'interaction']
+    summary = (
+        r'\textbf{Гипотеза 2.} '
+        'Разность эффектов частичной настройки при текстовом и случайном стартах '
+        f"составила {num(expert_interaction['estimate'], signed=True)} macro-AP на CheXpert "
+        f"(одновременный 95\\% ДИ {ci(expert_interaction['simultaneous_ci_95'])}). "
+        f"На ChestX-Det разность составила {num(external_interaction['estimate'], signed=True)} "
+        f"(ДИ {ci(external_interaction['simultaneous_ci_95'])}). "
+        f"На CheXpert {direction(expert_interaction)}, "
+        f"на ChestX-Det {direction(external_interaction)}.\n\n"
+        'При текстовом старте отдельно настроенная процедура с дообучением дала '
+        f"{num(primary['expert']['estimate'], signed=True)} macro-AP на CheXpert "
+        f"(одновременный 95\\% ДИ {ci(primary['expert']['simultaneous_ci_95'])}) "
+        f"и {num(primary['external']['estimate'], signed=True)} на ChestX-Det "
+        f"(ДИ {ci(primary['external']['simultaneous_ci_95'])}) относительно фиксированного "
+        f"энкодера. На ChestX-Det {direction(primary['external'])}.\n"
+    )
     (OUT/'conclusion.tex').write_text(summary)
     runtime='При фиксированном энкодере обучаются '+f"{params['frozen_text']:,}".replace(',','\\,')+' параметров головы; при частичной настройке '+f"{params['partial_text']:,}".replace(',','\\,')+' параметров. Изменение весов последнего блока и неизменность остальных частей проверены для всех траекторий. Кодирование разбиений по внутренним таймерам кэша заняло '+num(cache_seconds/60,1)+' мин без учёта загрузки модели и заключительного хеширования файлов; суммарное время 36 траекторий, включая валидацию и сохранение состояний, '+num(total_seconds/60,1)+' мин. Пик RSS процесса обучения составил '+num(peak,1)+' МиБ и включает отображённые в память файлы кэша; это максимум процесса, а не отдельная оценка для каждого метода.\n\n'
     (OUT/'runtime.tex').write_text(runtime)
-    abstract=r'''Исследуются способы адаптации мультимодальной модели к многометочной классификации фронтальных рентгенограмм при неполной разметке. Цель --- оценить влияние текстовых начальных весов, числа обновлений и состава обучаемых параметров на качество ранжирования. На BiomedCLIP сопоставлены обучение линейного классификатора и частичная тонкая настройка последнего блока визуального энкодера; текстовый энкодер фиксирован.
+    abstract=r'''Цель работы --- оценить, как текстовая инициализация классификатора и частичное дообучение BiomedCLIP меняют качество ранжирования фронтальных рентгенограмм при неполной многометочной разметке. Использованы пациентские разбиения CheXpert и маскирование неизвестных меток. Настройки выбирались на внутренней валидации, а неопределённость оценивалась парным бутстрепом.
 
-В исходном SGD-протоколе при 500 обучающих пациентах и пяти эпохах прирост macro-AP текстового старта относительно случайного равен +0,0325, парный 95\% ДИ {[}+0,0039; +0,0676{]}. Проверены устойчивость к составу обучения, обработка пустых меток и факторы настройки. В дополнительном эксперименте четыре сочетания режима энкодера и инициализации головы обучались с AdamW при одинаковых данных и сетке поиска.
+В первой серии при фиксированном энкодере, 500 обучающих пациентах и пяти эпохах SGD прирост macro-AP текстового старта относительно случайного составил +0,0325 (парный 95\% ДИ {[}+0,0039; +0,0676{]}). Устойчивость проверена на новых обучающих группах с прежней экспертной выборкой. Во второй серии с AdamW сопоставлены четыре сочетания режима энкодера и инициализации классификатора.
 
 '''
-    abstract+='Разность частичной настройки и фиксированного энкодера при текстовом старте составила '+num(primary['expert']['estimate'],signed=True)+' macro-AP на CheXpert и '+num(primary['external']['estimate'],signed=True)+' на 553 снимках ChestX-Det. Одновременные 95\\% ДИ для семейства восьми контрастов: '+ci(primary['expert']['simultaneous_ci_95'])+' и '+ci(primary['external']['simultaneous_ci_95'])+'. Показатели характеризуют ранжирование; клинические пороги не оценивались. Все сравнения имеют исследовательский характер; оценочные наборы использовались повторно.\n\n'
+    abstract += (
+        'При текстовом старте разность между частичной настройкой и фиксированным '
+        f"энкодером составила {num(primary['expert']['estimate'], signed=True)} macro-AP "
+        f"на CheXpert и {num(primary['external']['estimate'], signed=True)} на ChestX-Det. "
+        'Одновременные 95\\% ДИ для восьми контрастов составили '
+        f"{ci(primary['expert']['simultaneous_ci_95'])} и "
+        f"{ci(primary['external']['simultaneous_ci_95'])} соответственно. "
+        f"На ChestX-Det {direction(primary['external'])}. "
+        'Сравнения имеют исследовательский характер, поскольку оценочные выборки '
+        'использовались повторно.\n\n'
+    )
     (OUT/'abstract.tex').write_text(abstract)
     # Detailed per-finding results remain accessible in the electronic supplement and CSV.
     details='В таблицах~\\ref{tab:finetuning-ap} и~\\ref{tab:finetuning-auroc} приведены поклассовые AP и AUROC, усреднённые по трём головам. Оценки описательные.\n\n'

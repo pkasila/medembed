@@ -26,6 +26,7 @@ vision = [
   "timm==1.0.31",
 ]
 dev = ["ruff==0.17.4"]
+presentation = ["python-pptx==1.0.2"]
 
 [project.scripts]
 medembed = "medembed.cli:main"

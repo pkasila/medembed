@@ -26,9 +26,24 @@ medembed summary --output runs/full
 
 Подробные команды для дополнительных экспериментов и подготовки VinDr-CXR находятся в [руководстве по воспроизведению](docs/reproduction.md).
 
-## Отчёт
+## Комплект для защиты
 
-Исходники курсовой разбиты по главам в [`reports/coursework/`](reports/coursework/). Сборка и аудит описаны в [руководстве по отчёту](reports/coursework/README.md). PDF создаются в `reports/coursework/build/`.
+Исходники курсовой и шаблон слайдов находятся в [`reports/coursework/`](reports/coursework/). Из корня репозитория запустите команды на сохранённых результатах экспериментов:
+
+```bash
+medembed report build
+medembed report audit
+medembed report presentation
+```
+
+В `reports/coursework/build/` находятся четыре итоговых файла.
+
+- `main.pdf` — курсовая.
+- `supplement.pdf` — электронное приложение.
+- `coursework-presentation.pptx` — редактируемые слайды и заметки докладчика.
+- `coursework-presentation.pdf` — версия для показа.
+
+Системные зависимости и требуемые артефакты перечислены в [руководстве по сборке](reports/coursework/README.md).
 
 ## Структура
 

@@ -45,6 +45,7 @@ GROUPS = {
         "audit": "medembed.reports.audit_coursework",
         "figures": "medembed.reports.render_figures",
         "finetuning": "medembed.reports.write_finetuning_report",
+        "presentation": "medembed.reports.presentation",
     },
 }
 
@@ -55,7 +56,8 @@ def _print_help() -> None:
 Core: run, demo, prepare, extract, benchmark, compare, evaluate, summary
 Workflows: followup, cohorts confirm, hypotheses, text-prior, peers, selection,
            external chestxdet, finetune
-Reports: report build, report audit, report figures, report finetuning
+Reports: report build, report audit, report figures, report finetuning,
+         report presentation
 
 Use 'medembed COMMAND --help' for command-specific options.""")
 
