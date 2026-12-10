@@ -17,3 +17,4 @@ backups/
 /demo-*.png
 /reports/coursework/build/
 *.egg-info/
+.ruff_cache/

@@ -150,7 +150,6 @@ def bootstrap_weights(groups, y):
     count = int(group.max()) + 1
     rng = np.random.default_rng(BOOTSTRAP_SEED)
     draws = np.bincount
-    rows = [np.ones(count, dtype=np.int16)]
     # Draw in chunks to avoid a second large temporary allocation.
     chunks = []
     for _ in range(BOOTSTRAP_REPLICATES):

@@ -10,8 +10,7 @@ from types import SimpleNamespace
 import numpy as np
 from threadpoolctl import threadpool_limits
 from . import robustness as robust
-from ..core import (load_cache, initialization, scores, average, fit_steps,
-                      fit_converged, with_bias, write_json, write_arrays)
+from ..core import (load_cache, initialization, scores, average, fit_converged, with_bias, write_json, write_arrays)
 from .followup import resampled_ap, weights_by_patient
 from .zero_grid import fit as fit_grid
 

@@ -333,7 +333,6 @@ def evaluate_vindr(args):
     group_index = {group: index for index, group in enumerate(unique)}
     row_groups = np.asarray([group_index[group] for group in groups])
     rng = np.random.default_rng(VINDR_BOOTSTRAP_SEED)
-    effects = []
     reference = "blend_per_seed_100" if "blend_per_seed_100" in predictions else "blend_100"
     weight_values = [predictions["adaptive_blend_100"], predictions[reference]]
     from .followup import resampled_ap

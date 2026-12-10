@@ -1,5 +1,4 @@
 """Patient/cohort paired intervals, simultaneous over all peer contrasts."""
-from pathlib import Path
 import json
 import numpy as np
 from threadpoolctl import threadpool_limits

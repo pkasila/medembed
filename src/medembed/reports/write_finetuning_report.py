@@ -3,7 +3,6 @@ import csv
 import re
 import hashlib
 import json
-from pathlib import Path
 import numpy as np
 
 from ..paths import project_root

@@ -6,7 +6,6 @@ import os
 import runpy
 import subprocess
 import sys
-from pathlib import Path
 
 from .paths import project_root
 
@@ -82,7 +81,9 @@ def main(argv: list[str] | None = None) -> int:
         _run_module("medembed.core", rest, [command])
         return 0
     if command == "report" and rest[:1] == ["build"]:
-        return subprocess.run(["bash", str(root / "reports" / "coursework" / "build.sh")], cwd=root).returncode
+        return subprocess.run(
+            ["bash", str(root / "reports" / "coursework" / "build.sh")], cwd=root
+        ).returncode
     if command in GROUPS:
         options = GROUPS[command]
         action = rest[0] if rest and not rest[0].startswith("-") else ""
@@ -97,7 +98,10 @@ def main(argv: list[str] | None = None) -> int:
         if module is None:
             module = options.get("")
             if module is None:
-                print(f"Unknown {command} action: {action}. Use 'medembed {command} --help'.", file=sys.stderr)
+                print(
+                    f"Unknown {command} action: {action}. Use 'medembed {command} --help'.",
+                    file=sys.stderr,
+                )
                 return 2
         elif action:
             rest = rest[1:]

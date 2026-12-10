@@ -1,10 +1,8 @@
 """Render and audit the matched-budget peer comparison; update coursework."""
 import json
-from pathlib import Path
-import re
 import numpy as np
 from ..experiments.compare_peers import OUT,BUDGETS
-from ..core import write_json,digest,average,scores
+from ..core import write_json
 
 NAMES={'text_sgd':'Текстовый SGD','lp_text':'LP+text-Bin (выбор шага)',
        'lp_text_40':'LP+text-Bin (40 шагов)','ss_text':'SS-Text-Bin',

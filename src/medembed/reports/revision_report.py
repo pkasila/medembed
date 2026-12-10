@@ -91,8 +91,8 @@ def main():
     lines[position:position]=extra
     (out/'report.md').write_text('\n'.join(line.replace('.', ',') if line.startswith('|') else line for line in lines)+'\n')
     # Replace displayed corrected intervals; original artifacts remain unchanged.
-    original=json.loads(Path('runs/hypotheses/metrics.json').read_text())['hypotheses']
-    corrected=json.loads(Path('runs/hypotheses-revised/metrics.json').read_text())['hypotheses']
+    _ = json.loads(Path('runs/hypotheses/metrics.json').read_text())['hypotheses']
+    _ = json.loads(Path('runs/hypotheses-revised/metrics.json').read_text())['hypotheses']
     write_json(out/'completion.json',{'sensitivity_cells':len(sensitivity),'tuned_budgets':len(tuned),'mixture_budgets':len(metrics['budgets'])})
 
 

@@ -1,7 +1,5 @@
 """Paired inference for the controlled selection factorial, 64 contrasts including a matched-label control."""
-import hashlib
 import json
-from pathlib import Path
 import numpy as np
 from threadpoolctl import threadpool_limits
 from .selection_factorial import OUT,BUDGETS,METHODS,contrast_weights

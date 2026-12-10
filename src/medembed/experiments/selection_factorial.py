@@ -3,7 +3,6 @@
 Training size, validation size and selection criterion vary independently.
 Candidate models and per-cohort selection are shared across the paired cells.
 """
-import argparse
 import hashlib
 import itertools
 import json

@@ -1,9 +1,7 @@
 """Report controlled selection effects and reconcile the coursework narrative."""
 import json
-import re
-from pathlib import Path
 import numpy as np
-from ..experiments.selection_factorial import OUT,BUDGETS,METHODS,contrast_weights
+from ..experiments.selection_factorial import OUT,BUDGETS,METHODS
 from ..core import write_json
 
 FACTOR={'train':'Обучение: 100% − 80%',
@@ -25,7 +23,7 @@ def effect_cell(row):
 
 
 def main():
-    protocol=json.loads((OUT/'protocol.json').read_text())
+    _ = json.loads((OUT/'protocol.json').read_text())
     studies=json.loads((OUT/'metrics.json').read_text())['studies']
     matched=json.loads((OUT/'matched-labels.json').read_text())['studies']
     effects=json.loads((OUT/'uncertainty.json').read_text())['contrasts']

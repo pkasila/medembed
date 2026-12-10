@@ -1,6 +1,5 @@
 """Paired CheXpert comparison of text and zero starts across data and step budgets."""
 
-from types import SimpleNamespace
 
 import numpy as np
 

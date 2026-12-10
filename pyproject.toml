@@ -25,6 +25,7 @@ vision = [
   "huggingface-hub==0.34.4",
   "timm==1.0.31",
 ]
+dev = ["ruff==0.17.4"]
 
 [project.scripts]
 medembed = "medembed.cli:main"
@@ -37,3 +38,16 @@ where = ["src"]
 
 [tool.setuptools.package-data]
 medembed = ["protocol.json"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py313"
+
+[tool.ruff.lint]
+select = ["E9", "F"]
+
+[tool.ruff.lint.per-file-ignores]
+# This historical source is hash-pinned by the report audit.
+"src/medembed/finetuning/finetune_encoder.py" = ["F401", "F841"]
+"src/medembed/experiments/compare_peers.py" = ["F401"]
+"src/medembed/experiments/external_chestxdet.py" = ["F401"]
