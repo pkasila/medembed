@@ -85,23 +85,23 @@
 \settowidth{\tocappendixlabelwidth}{\bfseries ПРИЛОЖЕНИЕ Ж.\enspace}
 \newcommand{\tocwrap}{\advance\rightskip by 0pt plus 1fil\relax}
 \titlecontents{chapter}[0pt]
-  {\addvspace{1pt}\bfseries\tocwrap}
+  {\addvspace{6pt}\bfseries\tocwrap}
   {ГЛАВА~\thecontentslabel.\enspace}
   {}
   {\titlerule*[0.8pc]{.}\contentspage}
 \titlecontents{section}[\dimexpr\toclevelindent+\tocnumberwidth\relax]
-  {\tocwrap}
+  {\addvspace{2pt}\tocwrap}
   {\contentslabel{\tocnumberwidth}}
   {}
   {\titlerule*[0.8pc]{.}\contentspage}
 \titlecontents{subsection}[\dimexpr2\toclevelindent+\tocnumberwidth\relax]
-  {\tocwrap}
+  {\addvspace{1pt}\tocwrap}
   {\contentslabel{\tocnumberwidth}}
   {}
   {\titlerule*[0.8pc]{.}\contentspage}
 \contentsuse{appendix}{toc}
 \titlecontents{appendix}[\tocappendixlabelwidth]
-  {\addvspace{1pt}\bfseries\tocwrap}
+  {\addvspace{6pt}\bfseries\tocwrap}
   {}
   {}
   {\titlerule*[0.8pc]{.}\contentspage}
