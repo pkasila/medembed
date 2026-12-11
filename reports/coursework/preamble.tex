@@ -1,7 +1,7 @@
 \usepackage{fontspec}
 \usepackage{polyglossia}
 \setdefaultlanguage{russian}
-\setotherlanguage{english}
+\setotherlanguages{belarusian,english}
 \setmainfont{Liberation Serif}
 \setsansfont{Liberation Sans}
 \setmonofont{Liberation Mono}
@@ -13,11 +13,27 @@
 \clubpenalty=10000
 \widowpenalty=10000
 \displaywidowpenalty=10000
+\predisplaypenalty=10000
+\brokenpenalty=10000
+\hyphenpenalty=10000
+\exhyphenpenalty=10000
 \usepackage{graphicx}
 \usepackage{amsmath,amssymb}
+\AtBeginEnvironment{equation}{%
+  \setdisplayskipstretch{1}%
+  \abovedisplayskip=\baselineskip
+  \belowdisplayskip=\baselineskip
+  \abovedisplayshortskip=\baselineskip
+  \belowdisplayshortskip=\baselineskip
+}
 \usepackage{chngcntr}
 \usepackage{longtable,booktabs,array,tabularx,calc}
 \AtBeginEnvironment{longtable}{\small\setlength{\tabcolsep}{3pt}}
+\newenvironment{tableheadcell}{%
+  \begin{minipage}[c]{\linewidth}\centering\vspace*{2pt}%
+}{%
+  \par\vspace{2pt}\end{minipage}%
+}
 \makeatletter
 \newcommand{\continuedtableheading}{%
   \multicolumn{\LT@cols}{@{}l@{}}{\small Продолжение таблицы \thetable}\\}
@@ -26,10 +42,10 @@
 \usepackage[section]{placeins}
 \usepackage{needspace}
 \usepackage{caption}
-\DeclareCaptionLabelSeparator{longdash}{\space---\space}
+\DeclareCaptionLabelSeparator{shortdash}{~–\space}
 \DeclareCaptionLabelFormat{russianfigure}{Рисунок~#2}
-\captionsetup[table]{position=top,skip=4pt,font=small,labelfont=normalfont,textfont=normalfont,labelsep=longdash,justification=raggedright,singlelinecheck=false}
-\captionsetup[figure]{skip=4pt,font=small,labelfont=normalfont,textfont=normalfont,labelsep=longdash,labelformat=russianfigure,justification=centering,singlelinecheck=false}
+\captionsetup[table]{position=top,skip=4pt,font=small,labelfont=normalfont,textfont=normalfont,labelsep=shortdash,justification=raggedright,singlelinecheck=false}
+\captionsetup[figure]{skip=4pt,font=small,labelfont=normalfont,textfont=normalfont,labelsep=shortdash,labelformat=russianfigure,justification=centering,singlelinecheck=false}
 \usepackage{enumitem}
 \setlist{topsep=3pt,itemsep=1pt,parsep=0pt}
 \setlist[enumerate,1]{
@@ -42,10 +58,10 @@
 }
 \usepackage{titlesec}
 \usepackage{titletoc}
-\titleformat{\chapter}[display]
+\titleformat{\chapter}[block]
   {\normalfont\bfseries\centering\fontsize{16}{20}\selectfont}
-  {ГЛАВА \thechapter}{0.5em}{\MakeUppercase}
-\titleformat{name=\chapter,numberless}[display]
+  {ГЛАВА~\thechapter.}{0.5em}{\MakeUppercase}
+\titleformat{name=\chapter,numberless}[block]
   {\normalfont\bfseries\centering\fontsize{16}{20}\selectfont}
   {}{0pt}{\MakeUppercase}
 \titleformat{\section}
@@ -61,35 +77,37 @@
 \titlespacing{\section}{\parindent}{24pt}{18pt}
 \titlespacing{\subsection}{\parindent}{18pt}{12pt}
 \titlespacing{\subsubsection}{\parindent}{18pt}{12pt}
-\newlength{\tocchapterlabelwidth}
-\setlength{\tocchapterlabelwidth}{5.25em}
-\titlecontents{chapter}[\tocchapterlabelwidth]
-  {\addvspace{6pt}\bfseries}
-  {\contentslabel[ГЛАВА \thecontentslabel]{\tocchapterlabelwidth}}
-  {\hspace*{-\tocchapterlabelwidth}
-   \hangindent=0pt}
-  {\titlerule*[0.8pc]{.}\contentspage}
-\titlecontents{section}[5em]
-  {\addvspace{2pt}}
-  {\contentslabel{3em}}
+\newlength{\tocnumberwidth}
+\setlength{\tocnumberwidth}{2.75em}
+\newlength{\toclevelindent}
+\setlength{\toclevelindent}{0.5cm}
+\newlength{\tocappendixlabelwidth}
+\settowidth{\tocappendixlabelwidth}{\bfseries ПРИЛОЖЕНИЕ Ж.\enspace}
+\newcommand{\tocwrap}{\advance\rightskip by 0pt plus 1fil\relax}
+\titlecontents{chapter}[0pt]
+  {\addvspace{1pt}\bfseries\tocwrap}
+  {ГЛАВА~\thecontentslabel.\enspace}
   {}
   {\titlerule*[0.8pc]{.}\contentspage}
-\titlecontents{subsection}[7em]
-  {\addvspace{1pt}}
-  {\contentslabel{3em}}
+\titlecontents{section}[\dimexpr\toclevelindent+\tocnumberwidth\relax]
+  {\tocwrap}
+  {\contentslabel{\tocnumberwidth}}
+  {}
+  {\titlerule*[0.8pc]{.}\contentspage}
+\titlecontents{subsection}[\dimexpr2\toclevelindent+\tocnumberwidth\relax]
+  {\tocwrap}
+  {\contentslabel{\tocnumberwidth}}
   {}
   {\titlerule*[0.8pc]{.}\contentspage}
 \contentsuse{appendix}{toc}
-\titlecontents{appendix}[0pt]
-  {\addvspace{6pt}\bfseries}
+\titlecontents{appendix}[\tocappendixlabelwidth]
+  {\addvspace{1pt}\bfseries\tocwrap}
   {}
   {}
   {\titlerule*[0.8pc]{.}\contentspage}
 \makeatletter
 \newcommand*{\toclevel@appendix}{0}
 \makeatother
-\usepackage{xr-hyper}
-\externaldocument[\externalprefix]{\externalfile}
 \usepackage[unicode,hidelinks]{hyperref}
 \usepackage{xurl}
 \hypersetup{pdftitle={\reporttitle},pdfauthor={Косило Павел Андреевич},pdflang={ru-RU}}
@@ -112,7 +130,7 @@
 \newcounter{appendixref}
 \renewcommand{\theappendixref}{\arabic{appendixref}}
 \DeclareRobustCommand{\appendixtocentry}[2]{%
-  \makebox[9.5em][l]{ПРИЛОЖЕНИЕ #1.}#2%
+  \makebox[0pt][r]{\makebox[\tocappendixlabelwidth][l]{ПРИЛОЖЕНИЕ #1.}}#2%
 }
 \pdfstringdefDisableCommands{%
   \def\appendixtocentry#1#2{ПРИЛОЖЕНИЕ #1. #2}%
@@ -129,9 +147,13 @@
   \refstepcounter{appendixref}%
   \phantomsection
   \addcontentsline{toc}{appendix}{\appendixtocentry{#1}{#2}}%
-  \noindent\hfill{\bfseries\fontsize{16}{20}\selectfont ПРИЛОЖЕНИЕ #1}\par
-  \noindent{\centering\bfseries\fontsize{16}{20}\selectfont #2\par}%
-  \vspace{1.5\baselineskip}%
+  {\setstretch{1}\bfseries\fontsize{16}{20}\selectfont
+    {\raggedleft ПРИЛОЖЕНИЕ~#1\par}%
+    \nobreak\vskip4pt
+    {\centering #2\par}%
+  }%
+  \nobreak\addvspace{10pt}%
 }
 
-\emergencystretch=2em
+\tolerance=4000
+\emergencystretch=5em

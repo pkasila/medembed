@@ -6,16 +6,21 @@ from .common import ROOT, check_table_cells, check_table_row, load_json, number,
 
 
 def check_references(tex):
-    marker = r"\chapter*{Список использованной литературы}"
+    marker = r"\chapter*{Список использованных источников}"
     if marker not in tex:
         raise ValueError("Missing bibliography section in the LaTeX source")
     bibliography = tex.split(marker, 1)[1].split(r"\appendixheading", 1)[0]
     entries = re.findall(
-        r"\\item\s+(.*?)(?=\\item\b|\\end\{enumerate\})", bibliography, flags=re.DOTALL
+        r"\\item\\label\{(bib:[^}]+)\}\s+(.*?)(?=\\item\b|\\end\{enumerate\})",
+        bibliography,
+        flags=re.DOTALL,
     )
-    if not entries:
-        raise ValueError("The bibliography is empty")
-    first_urls = [re.search(r"\\url\{([^}]+)\}", entry) for entry in entries]
+    if not entries or len(entries) != len(re.findall(r"\\item\b", bibliography)):
+        raise ValueError("Every bibliography entry must have a citation label")
+    labels, entries = zip(*entries)
+    if len(labels) != len(set(labels)):
+        raise ValueError("Bibliography contains duplicate citation labels")
+    first_urls = [re.search(r"\\(?:url|href)\{(https?://[^}]+)\}", entry) for entry in entries]
     if any(url is None for url in first_urls):
         raise ValueError("Every bibliography entry must contain a source URL")
     urls = [url.group(1) for url in first_urls]
@@ -26,17 +31,16 @@ def check_references(tex):
     if not any("ChestX-Det" in entry for entry in entries):
         raise ValueError("The bibliography is missing the ChestX-Det source")
 
-    citations = {
-        int(value)
-        for group in re.findall(r"\{\[}([\d, ]+)\{]}", tex)
-        for value in re.findall(r"\d+", group)
-    }
-    references = set(range(1, len(entries) + 1))
-    if not references or references != citations:
+    first_mentions = tuple(dict.fromkeys(re.findall(r"\\ref\{(bib:[^}]+)\}", tex)))
+    citations = set(first_mentions)
+    references = set(labels)
+    if references != citations:
         raise ValueError(
             f"Reference/citation mismatch: uncited={sorted(references - citations)}, "
             f"missing={sorted(citations - references)}"
         )
+    if first_mentions != labels:
+        raise ValueError("Bibliography must follow the order of first citation")
 
 
 def check_input_protocol(text, *, json_loader=load_json):
@@ -108,7 +112,16 @@ def check_main_results(text):
         check_table_row(table, expected[0], expected, "full-run table")
 
     fixed = load_json("runs/fixed-steps/metrics.json")["original"]
-    label_table = table_rows(text, "| Признак | AP: текст | AP: случайный старт")
+    label_table = table_rows(
+        text, "| Признак | AP: текстовая инициализация | AP: случайная инициализация"
+    )
+    display_labels = {
+        "Atelectasis": "Ателектаз",
+        "Cardiomegaly": "Кардиомегалия",
+        "Consolidation": "Консолидация",
+        "Edema": "Отёк",
+        "Pleural Effusion": "Плевральный выпот",
+    }
     # Aggregate each finding directly from its three per-seed rows.
     for finding_index, label in enumerate(metrics["protocol"]["prompts"]):
         ap = {}
@@ -127,7 +140,7 @@ def check_main_results(text):
             4: f"[{number(delta['interval_95'][0], signed=True)}; "
             f"{number(delta['interval_95'][1], signed=True)}]",
         }
-        check_table_row(label_table, label, expected, "per-finding table")
+        check_table_row(label_table, display_labels[label], expected, "per-finding table")
 
 
 def check_step_l2(text):
@@ -187,7 +200,7 @@ def check_hypotheses(text):
 
 def check_text_prior(text):
     metrics = load_json("runs/text-prior-revised/metrics.json")
-    table = table_rows(text, "| Пациенты | L2-голова | Текстовый центр")
+    table = table_rows(text, "| Пациенты | L2-регуляризация | Текстовый центр")
     methods = ("ridge", "text_center", "blend_per_seed", "adaptive_blend", "zero_shot")
     columns = {method: index for index, method in enumerate(methods, start=1)}
     for budget, methods in metrics["budgets"].items():
@@ -199,7 +212,7 @@ def check_text_prior(text):
         )
 
     uncertainty = load_json("runs/text-prior-revised/uncertainty.json")
-    table = table_rows(text, "| Бюджет пациентов | Адаптивная смесь минус общая смесь")
+    table = table_rows(text, "| Бюджет пациентов | Разность с общей смесью")
     for name, comparison in uncertainty["comparisons"].items():
         if not name.startswith(
             ("adaptive_minus_blend_per_seed_", "adaptive_blend_minus_ridge_500_threshold_")
@@ -331,7 +344,7 @@ def check_peer_comparison(text):
     from ...core import scores, average, digest
 
     root = ROOT / "runs/peer-comparison"
-    if not root.exists() and "## Прямое сравнение с LP+text и SS-Text" not in text:
+    if not root.exists() and "## Сравнение с LP+text и SS-Text" not in text:
         return
     completed = load_json("runs/peer-comparison/completion.json")
     if completed != {"studies": 8, "extension_studies": 8, "contrasts": 44}:
@@ -380,8 +393,8 @@ def check_peer_comparison(text):
         np.testing.assert_allclose(cell["delta"], expected, atol=1e-12, rtol=0)
     # Verify both displayed mean-score tables from independently reconstructed AP.
     for regime, heading in (
-        ("shared_validation", "### Общая настройочная выборка"),
-        ("total_budget", "### Ограничение на полное число пациентов N"),
+        ("shared_validation", "### Сравнение при общей валидации"),
+        ("total_budget", "### Сравнение при общем лимите пациентов"),
     ):
         fragment = text[text.index(heading) :]
         table = table_rows(fragment, "| N | Текстовый SGD | LP+text, выбранный шаг")
@@ -403,10 +416,7 @@ def check_selection_factorial(text):
     from ...experiments.selection_factorial import contrast_weights
 
     root = ROOT / "runs/selection-factorial"
-    if (
-        not root.exists()
-        and "## Контролируемая проверка обучения, валидации и критерия" not in text
-    ):
+    if not root.exists() and "## Влияние объёма данных и критерия подбора" not in text:
         return
     completed = load_json("runs/selection-factorial/completion.json")
     if completed != {"budgets": 4, "cells": 32, "matched_cells": 16, "contrasts": 64}:

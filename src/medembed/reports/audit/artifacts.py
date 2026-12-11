@@ -5,7 +5,7 @@ import re
 
 from .common import (
     ROOT,
-    PAPER,
+    check_local_link,
     check_table_row,
     load_json,
     number,
@@ -49,10 +49,7 @@ def check_document_structure(tex, external_labels=()):
         if not (ROOT / image).is_file():
             raise ValueError(f"Missing embedded coursework figure: {image}")
     for target in re.findall(r"\\href\{([^}]+)\}", tex):
-        if not target.startswith(("http://", "https://", "mailto:", "#")):
-            relative = target.replace(r"\_", "_").replace(r"\#", "#").split("#", 1)[0]
-            if not (ROOT / relative).exists() and not (PAPER.parent / relative).exists():
-                raise ValueError(f"Missing linked artifact: {target}")
+        check_local_link(target)
 
 
 def check_figure_data(tex):

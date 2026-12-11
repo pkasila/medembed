@@ -1,7 +1,5 @@
 """Run the complete coursework audit and preserve its public import paths."""
 
-import re
-
 from .audit.common import (
     ROOT,
     PAPER,
@@ -49,13 +47,9 @@ def check_input_protocol(text):
 
 def main():
     tex = expanded_document(PAPER)
-    supplement = expanded_document(PAPER.parent / "supplement.tex")
-    main_labels = re.findall(r"\\label\{([^}]+)\}", tex)
-    supplement_labels = re.findall(r"\\label\{([^}]+)\}", supplement)
-    check_document_structure(tex, {"supp-" + x for x in supplement_labels})
-    check_document_structure(supplement, {"main-" + x for x in main_labels})
-    check_figure_data(tex + "\n" + supplement)
-    text = latex_audit_view(tex) + "\n" + latex_audit_view(supplement)
+    check_document_structure(tex)
+    check_figure_data(tex)
+    text = latex_audit_view(tex)
     check_input_protocol(text)
     check_finetuning(text)
     check_additional_tables(text)
@@ -75,11 +69,11 @@ def main():
     check_text_prior(text)
     if (
         ROOT / "runs/robustness/metrics.json"
-    ).is_file() or "### Устойчивость к выбору обучающих пациентов" in text:
+    ).is_file() or "### Проверка на новых обучающих группах" in text:
         check_robustness(text)
     if (
         ROOT / "runs/zero-grid/metrics.json"
-    ).is_file() or "### Текстовый старт против нулевого" in text:
+    ).is_file() or "### Сравнение текстовой и нулевой инициализаций" in text:
         check_zero_grid(text)
     if (
         ROOT / "runs/zero-grid-refinement/metrics.json"

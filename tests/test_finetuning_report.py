@@ -52,13 +52,18 @@ class FineTuningReportTests(unittest.TestCase):
     def test_negative_internal_effect_is_reported_without_reversing_sign(self):
         with tempfile.TemporaryDirectory() as folder:
             root=Path(folder);self.fixture(root)
-            with patch.object(report,'OUT',root):report.main()
+            full = root / 'runs/full'
+            full.mkdir(parents=True)
+            (full / 'metrics.json').write_text(json.dumps({'primary': {
+                'size': 500, 'delta_macro_ap': 0.0325, 'interval_95': [0.0039, 0.0676],
+            }}))
+            with patch.object(report,'ROOT',root), patch.object(report,'OUT',root):report.main()
             text=(root/'results.tex').read_text()
             self.assertIn('−0,0300 macro-AP',text)
             self.assertIn('верхняя граница одновременного интервала отрицательна',text)
             self.assertIn('+0,0200',text)
             self.assertIn('нижняя граница одновременного интервала положительна',text)
-            self.assertIn('{\\ref{supp-app:finetuning-details}}',text)
+            self.assertIn('\\ref{app:finetuning-details}',text)
             self.assertEqual(text.count('\\begin{longtable}'),2)
             self.assertEqual((root/'per-finding.tex').read_text().count('\\begin{longtable}'),2)
             self.assertIn('20 / 30',(root/'per-finding.tex').read_text())

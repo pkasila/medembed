@@ -1,50 +1,51 @@
-\appendixheading{А}{Текстовая регуляризация и смеси}\label{app:mixtures}
+\appendixheading{Д}{Текстовая регуляризация и смеси}\label{app:mixtures}
 
-Дополнительный анализ оценивает текстовую регуляризацию и смешивание после минимизации полного эмпирического риска. Используется контрольная половина внутренней валидации; её метки извлечены из заключений, поэтому абсолютные AP не сопоставляются с экспертными показателями. Общий и поклассовые коэффициенты смеси выбираются отдельно в каждом из трёх повторов.
+В дополнительном эксперименте оцениваются регуляризация по отклонению от текстовых весов и смешивание весов после минимизации полного эмпирического риска. Качество оценивалось на контрольной части внутренней валидационной выборки. Её метки получены из заключений, что ограничивает сопоставимость абсолютных AP с результатами на экспертной выборке. Общий коэффициент смешивания и коэффициенты для отдельных признаков подбирались независимо в каждом из трёх повторов.
 
 \section*{Регуляризация и смешивание классификаторов}\label{ux43fux438ux43bux43eux442-ux440ux435ux433ux443ux43bux44fux440ux438ux437ux430ux446ux438ux438-ux432ux43eux43aux440ux443ux433-ux442ux435ux43aux441ux442ux430-ux438-ux441ux43cux435ux448ux438ux432ux430ux43dux438ux44f-ux43aux43bux430ux441ux441ux438ux444ux438ux43aux430ux442ux43eux440ux43eux432}
 
-Обычная L2-голова минимизирует маскированную логистическую потерю с регуляризацией к нулю, вариант с текстовым центром --- с регуляризацией \(\lambda\|W-W^{text}\|_F^2/2\); смещения регуляризуются к нулю. Параметр L2 выбирается по средней настройочной AP трёх повторов. В смесях визуальные столбцы и текстовые направления нормируются отдельно, а смещения масштабируются вместе с визуальными столбцами. В каждом повторе общий коэффициент выбирается по macro-AP, поклассовые --- по AP соответствующих признаков. Настройочная и контрольная части содержат 3\,227 и 3\,226 пациентов; обучающие бюджеты --- 100, 250, 500, 1\,000 и 5\,000 пациентов.
+Базовый классификатор с L2-регуляризацией минимизирует логистическую функцию потерь по известным меткам со штрафом за отклонение весов от нуля. Для варианта с текстовой регуляризацией штраф равен \(\lambda\|W-W^{text}\|_F^2/2\). В обоих вариантах смещения регуляризуются к нулю. Коэффициент регуляризации выбирается по средней AP на выборке для подбора за три повтора. При смешивании визуальные и текстовые столбцы нормируются отдельно, а смещения масштабируются вместе с визуальными столбцами. В каждом повторе общий коэффициент выбирается по macro-AP, а коэффициенты для отдельных признаков – по AP соответствующего признака. Выборки для подбора и контроля включают 3\,227 и 3\,226 пациентов соответственно. Обучающие выборки включают 100, 250, 500, 1\,000 или 5\,000 пациентов.
 
-Сравнение вариантов голов представлено в таблице~\ref{tab:coursework-09}.\par\smallskip
-\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.1667}}|}
-\caption{Качество классификаторов и вариантов смешивания}\label{tab:coursework-09}\\
+Оценки качества классификаторов и их смесей приведены в таблице~\ref{tab:coursework-09}.
+
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.139}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.21}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.16}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.16}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.166}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 3pt - 12\tabcolsep) * \real{0.165}}|}
+\caption{Macro-AP классификаторов и вариантов смешивания}\label{tab:coursework-09}\\
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 Пациенты
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-L2-голова
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
+L2-регуляризация
+\end{tableheadcell} & \begin{tableheadcell}
 Текстовый центр
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Смесь с общим весом
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Адаптивная смесь
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Zero-shot
-\end{minipage} \\
+\end{tableheadcell} & \begin{tableheadcell}
+Без обучения
+\end{tableheadcell} \\
 \hline
 \endfirsthead
 \continuedtableheading
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 Пациенты
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-L2-голова
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
+L2-регуляризация
+\end{tableheadcell} & \begin{tableheadcell}
 Текстовый центр
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Смесь с общим весом
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Адаптивная смесь
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Zero-shot
-\end{minipage} \\
+\end{tableheadcell} & \begin{tableheadcell}
+Без обучения
+\end{tableheadcell} \\
 \hline
 \endhead
 \hline
@@ -62,49 +63,51 @@ Zero-shot
 5 000 & 0,9022 & 0,9022 & 0,9025 & \textbf{0,9027} & 0,8700 \\
 \end{longtable}
 
-Поклассовая смесь имеет наибольшую точечную macro-AP при всех бюджетах (таблица~\ref{tab:coursework-09}). При 100 пациентах общий коэффициент даёт прирост +0,0226 относительно обычной L2-головы, поклассовая смесь +0,0265. Интервальное сравнение смесей приведено в таблице~\ref{tab:coursework-10}.
+Для всех объёмов обучающей выборки наибольшая точечная оценка macro-AP получена при смешивании с отдельным коэффициентом для каждого признака (таблица~\ref{tab:coursework-09}). При 100 пациентах прирост относительно базового классификатора с L2-регуляризацией составляет +0,0226 при общем коэффициенте и +0,0265 при отдельных коэффициентах.
 
-При 100 пациентах средние поклассовые веса текста равны 0,50, 0,90, 0,42, 0,75 и 0,67, а при 5\,000 пациентах --- 0,03, 0,25, 0,25, 0,20 и 0,15 для ателектаза, кардиомегалии, консолидации, отёка и плеврального выпота соответственно. При 5\,000 пациентах средняя доля текста ниже, чем при 100, для каждого признака.
+При 100 пациентах средние коэффициенты текстовой составляющей равны 0,50, 0,90, 0,42, 0,75 и 0,67 для ателектаза, кардиомегалии, консолидации, отёка и плеврального выпота соответственно. При 5\,000 пациентах в том же порядке получены 0,03, 0,25, 0,25, 0,20 и 0,15. Для каждого признака вклад текста при 5\,000 пациентах меньше, чем при 100.
 
 
 \section*{Бутстреп и целевой уровень качества}\label{ux43fux430ux446ux438ux435ux43dux442ux441ux43aux438ux439-bootstrap-ux438-ux434ux43eux441ux442ux438ux436ux435ux43dux438ux435-ux446ux435ux43bux435ux432ux43eux433ux43e-ux43aux430ux447ux435ux441ux442ux432ux430}
 
-Для оценки неопределённости использованы сохранённые головы и фиксированная контрольная часть внутренней валидации из 3\,226 пациентов. Обучение и выбор параметров не повторялись. Выполнено 10 000 парных бутстреп-перевыборок пациентов. В каждом повторе AP вычислялась для каждого из трёх обучающих seed отдельно, после чего результаты усреднялись по seed и пяти признакам. Проверка восстановления исходных точечных оценок прошла с допуском \(10^{-5}\).
+Парный бутстреп включал 10\,000 выборок из 3\,226 контрольных пациентов с возвращением. Использовали сохранённые классификаторы с фиксированными параметрами и коэффициентами смешивания. В каждой выборке AP усреднили по трём повторам обучения и пяти признакам. Точечные оценки воспроизвели с допуском \(10^{-5}\).
 
-Интервальные оценки приведены в таблице~\ref{tab:coursework-10}.\par\smallskip
-\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2000}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2000}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2000}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2000}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2000}}|}
-\caption{Интервальные оценки смесей и сравнений}\label{tab:coursework-10}\\
+\Needspace{11\baselineskip}
+Интервальные оценки приведены в таблице~\ref{tab:coursework-10}.
+
+\begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.12}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.15}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.25}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.23}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.25}}|}
+\caption{Разности macro-AP между адаптивной смесью и вариантами сравнения}\label{tab:coursework-10}\\
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 Бюджет пациентов
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Адаптивная смесь минус общая смесь, Δ macro-AP
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
+Разность с общей смесью
+\end{tableheadcell} & \begin{tableheadcell}
 Парный 95\% ДИ
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Адаптивная смесь минус L2-голова на 500 пациентах, Δ
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
+Разность с базовым вариантом при 500 пациентах
+\end{tableheadcell} & \begin{tableheadcell}
 Парный 95\% ДИ
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endfirsthead
 \continuedtableheading
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 Бюджет пациентов
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Адаптивная смесь минус общая смесь, Δ macro-AP
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
+Разность с общей смесью
+\end{tableheadcell} & \begin{tableheadcell}
 Парный 95\% ДИ
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-Адаптивная смесь минус L2-голова на 500 пациентах, Δ
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
+Разность с базовым вариантом при 500 пациентах
+\end{tableheadcell} & \begin{tableheadcell}
 Парный 95\% ДИ
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endhead
 \hline
@@ -122,6 +125,6 @@ Zero-shot
 5 000 & +0,00015 & {[}−0,00039; +0,00070{]} & +0,01219 & {[}+0,00613; +0,01836{]} \\
 \end{longtable}
 
-При 100 пациентах разность поклассовой и общей смесей равна +0,00390 macro-AP, номинальный парный 95\% ДИ {[}+0,00116; +0,00659{]}. Для остальных бюджетов интервалы включают ноль. Поправка за пять бюджетов не применялась, поэтому результат при 100 пациентах предварительный. Интервалы учитывают перевыборку контрольных пациентов при фиксированных обучающих разбиениях и настройках; неопределённость повторного выбора коэффициентов не учитывается.
+При 100 пациентах адаптивная смесь превосходит общую на +0,00390 (парный 95\% ДИ {[}+0,00116; +0,00659{]}). При остальных объёмах ДИ включают ноль. Поправку на пять сравнений не применяли. Интервалы отражают изменчивость контрольной выборки при фиксированных обучающих разбиениях и параметрах.
 
-Целевой уровень задан точечной оценкой обычной L2-головы при 500 пациентах: 0,89047 macro-AP. Обе смеси впервые превышают его при 250 пациентах, однако парные интервалы разности с этой головой включают ноль. Пересечение точечных оценок поэтому не устанавливает статистическую эквивалентность или экономию разметки. Для адаптивной смеси при 1 000 пациентах номинальный интервал разности выше нуля; поправка на множественные сравнения не применялась.
+Цель равна macro-AP базового классификатора с L2-регуляризацией при 500 пациентах (0,89047). Обе смеси впервые превышают её при 250 пациентах, но парные ДИ включают ноль. Эквивалентность и экономия разметки не установлены. При 1\,000 пациентах номинальный ДИ разности для адаптивной смеси лежит выше нуля. Поправку на множественные сравнения не применяли.

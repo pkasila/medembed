@@ -1,28 +1,27 @@
-\appendixheading{А}{Пилотный прогон}\label{app:pilot}
+\appendixheading{Б}{Пилотный эксперимент}\label{app:pilot}
 
-В приложении представлены подробные оценки пилота, сетки обучающих бюджетов, проверка на новых обучающих группах и дополнительные контрасты факторного плана. Постановка задачи, методы и интерпретация результатов изложены в \href{build/main.pdf}{основном тексте курсовой работы}. Числа и интервалы рассчитаны по тем же сохранённым прогнозам; оценки пилота и полного прогона используют общую экспертную выборку.
+В пилоте на CheXpert-v1.0-small было по 500~пациентов в каждом из трёх повторов обучения (1\,490 уникальных пациентов). Для внутренней валидации отобрали по одному фронтальному снимку 6\,453~пациентов. Экспертная выборка общая с основным экспериментом: 202 фронтальных снимка 200~пациентов. Число положительных и отрицательных меток: 75/127 для ателектаза, 66/136 для кардиомегалии, 32/170 для консолидации, 42/160 для отёка и 64/138 для плеврального выпота.
 
-Пилот выполнен на официальном архиве CheXpert-v1.0-small. После фильтрации по виду проекции и подготовки непересекающихся по пациентам разбиений использованы 1 490 обучающих строк (объединение подвыборок для трёх seed), 6\,453 изображения внутренней валидации и 202 фронтальных изображения экспертно размеченной оценочной части. Каждый из трёх seed обучался на 500 пациентах; основной результат рассчитан после пяти эпох. В итоговой оценочной выборке содержится 75 положительных и 127 отрицательных меток Atelectasis, 66/136 Cardiomegaly, 32/170 Consolidation, 42/160 Edema и 64/138 Pleural Effusion.
+Средние macro-AP после пяти эпох приведены в таблице~\ref{tab:coursework-21}.
 
-Средние результаты пилота приведены в таблице~\ref{tab:coursework-21}.\par\smallskip
 \begin{longtable}[]{|>{\raggedright\arraybackslash}p{(\columnwidth - 1.4pt - 4\tabcolsep) * \real{0.45}}|
   >{\raggedleft\arraybackslash}p{(\columnwidth - 1.4pt - 4\tabcolsep) * \real{0.55}}|}
 \caption{Средняя macro-AP вариантов на пилоте}\label{tab:coursework-21}\\
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 Метод при 500 пациентах
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Средняя macro-AP после 5 проходов
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endfirsthead
 \continuedtableheading
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 Метод при 500 пациентах
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Средняя macro-AP после 5 проходов
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endhead
 \hline
@@ -38,60 +37,61 @@
 Развёрнутые описания проявлений & 0,6042 \\
 \end{longtable}
 
-Разность текстовой и случайной инициализации составила +0,0325 macro-AP, парный процентильный 95\% ДИ по 2 000 бутстреп-выборкам пациентов {[}+0,0039; +0,0676{]}. По трём обучающим seed получены положительные разности +0,0407, +0,0380 и +0,0189.
+Прирост macro-AP при текстовом старте составил +0,0325 (парный процентильный 95\% ДИ {[}+0,0039; +0,0676{]} по 2\,000 выборок пациентов с возвращением). Разности по повторам: +0,0407, +0,0380 и +0,0189.
 
-Результаты по отдельным признакам показаны в таблице~\ref{tab:coursework-22}.\par\smallskip
-\clearpage
-\begin{longtable}[]{|>{\raggedright\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|
-  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.2}}|}
-\caption{Поклассовые результаты пилота}\label{tab:coursework-22}\\
+\Needspace{9\baselineskip}
+Результаты по отдельным признакам показаны в таблице~\ref{tab:coursework-22}.
+
+\begin{longtable}[]{|>{\raggedright\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.23}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.20}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.20}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.12}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.6pt - 10\tabcolsep) * \real{0.25}}|}
+\caption{Поклассовая AP на экспертной выборке пилота}\label{tab:coursework-22}\\
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 Признак
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-AP: текст
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-AP: случайный старт
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
+AP: текстовая инициализация
+\end{tableheadcell} & \begin{tableheadcell}
+AP: случайная инициализация
+\end{tableheadcell} & \begin{tableheadcell}
 ΔAP
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Парный 95\% ДИ ΔAP
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endfirsthead
 \continuedtableheading
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 Признак
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-AP: текст
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
-AP: случайный старт
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
+AP: текстовая инициализация
+\end{tableheadcell} & \begin{tableheadcell}
+AP: случайная инициализация
+\end{tableheadcell} & \begin{tableheadcell}
 ΔAP
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Парный 95\% ДИ ΔAP
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endhead
 \hline
 \endlastfoot
 
 
-Atelectasis & 0,4963 & 0,4338 & +0,0624 & {[}−0,0192; +0,1562{]} \\
+Ателектаз & 0,4963 & 0,4338 & +0,0624 & {[}−0,0192; +0,1562{]} \\
 \hline
-Cardiomegaly & 0,6627 & 0,6917 & −0,0290 & {[}−0,0842; +0,0265{]} \\
+Кардиомегалия & 0,6627 & 0,6917 & −0,0290 & {[}−0,0842; +0,0265{]} \\
 \hline
-Consolidation & 0,4932 & 0,5012 & −0,0080 & {[}−0,0810; +0,0884{]} \\
+Консолидация & 0,4932 & 0,5012 & −0,0080 & {[}−0,0810; +0,0884{]} \\
 \hline
-Edema & 0,6057 & 0,4819 & +0,1238 & {[}+0,0426; +0,2139{]} \\
+Отёк & 0,6057 & 0,4819 & +0,1238 & {[}+0,0426; +0,2139{]} \\
 \hline
-Pleural Effusion & 0,7144 & 0,7009 & +0,0135 & {[}−0,0122; +0,0387{]} \\
+Плевральный выпот & 0,7144 & 0,7009 & +0,0135 & {[}−0,0122; +0,0387{]} \\
 \end{longtable}
 
-Разности рассчитаны по неокруглённым прогнозам, поэтому Δ может отличаться на 0,0001 от разности отображённых AP. Поклассовые интервалы получены парным бутстрепом пациентов при трёх фиксированных обучающих seed, без поправки на множественные сравнения. Только для Edema интервал лежит выше нуля; это дополнительное поклассовое наблюдение.
+Разность AP рассчитана до округления и может отличаться от разности табличных значений на 0,0001. Парные ДИ получены бутстрепом по пациентам при трёх фиксированных повторах. Поправку на множественные сравнения не применяли. Только для отёка ДИ лежит выше нуля, оценка исследовательская.
 
-В пилоте развёрнутые описания дали macro-AP 0,6042 против 0,5944 для кратких, то есть +0,0098; перестановка прототипов между метками снизила её до 0,5467. Эти варианты включены в полный прогон и отдельные семантические контроли главы 3.
+Развёрнутые описания повысили macro-AP с 0,5944 до 0,6042 (+0,0098). При перестановке текстовых прототипов между признаками macro-AP составила 0,5467. Оба сравнения также рассмотрены в главе 3.

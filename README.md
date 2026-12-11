@@ -36,10 +36,9 @@ medembed report audit
 medembed report presentation
 ```
 
-В `reports/coursework/build/` находятся четыре итоговых файла.
+В `reports/coursework/build/` находятся три итоговых файла.
 
-- `main.pdf` — курсовая.
-- `supplement.pdf` — электронное приложение.
+- `main.pdf` – курсовая со списком литературы и всеми приложениями.
 - `coursework-presentation.pptx` — редактируемые слайды и заметки докладчика.
 - `coursework-presentation.pdf` — версия для показа.
 

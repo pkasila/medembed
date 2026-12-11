@@ -1,0 +1,42 @@
+\documentclass[11pt]{article}
+\usepackage[paperwidth=596bp,paperheight=842bp,margin=0pt]{geometry}
+\usepackage{fontspec}
+\setmainfont{Liberation Serif}
+\usepackage{graphicx,eso-pic}
+\graphicspath{{reports/coursework/}}
+\pagestyle{empty}
+
+% Field coordinates are measured from the upper left of the department form.
+\newcommand{\assignmentfield}[3]{%
+  \put(\LenToUnit{#1bp},\LenToUnit{-#2bp}){%
+    \makebox[0pt][l]{\fontsize{11bp}{12bp}\selectfont #3}}%
+}
+
+\begin{document}
+\AddToShipoutPictureBG*{%
+  \AtPageLowerLeft{\includegraphics[width=\paperwidth,height=\paperheight]{assignment-template.pdf}}%
+}
+\AddToShipoutPictureFG*{%
+  \AtPageUpperLeft{%
+    \assignmentfield{129}{179.5}{Косило Павел Андреевич}%
+    \assignmentfield{126}{205}{Исследование и тонкая настройка мультимодальных моделей}%
+    \assignmentfield{88}{230.5}{для решения задач анализа медицинских изображений}%
+    \assignmentfield{85.05}{257.01}{2. Срок представления курсовой работы к защите}%
+    \assignmentfield{85.05}{297.51}{3. Исходные данные для научного исследования}%
+    \assignmentfield{88}{322}{Фронтальные рентгенограммы грудной клетки и разметка CheXpert и ChestX-Det.}%
+    \assignmentfield{88}{347.5}{Предобученная мультимодальная модель BiomedCLIP.}%
+    \assignmentfield{88}{373}{Текстовые описания наличия и отсутствия рентгенологических признаков.}%
+    \assignmentfield{88}{398.5}{Экспертная разметка CheXpert для оценки качества классификации.}%
+    \assignmentfield{85.05}{501.51}{4. Содержание курсовой работы}%
+    \assignmentfield{110}{526}{Введение.}%
+    \assignmentfield{110}{551.5}{Адаптация мультимодальных моделей.}%
+    \assignmentfield{108}{577}{Методика экспериментов с BiomedCLIP.}%
+    \assignmentfield{108}{602.5}{Результаты адаптации BiomedCLIP.}%
+    \assignmentfield{108}{628}{Заключение.}%
+    \assignmentfield{108}{653.5}{Список использованных источников и приложения.}%
+    \assignmentfield{85.05}{680.01}{Руководитель курсовой работы}%
+    \assignmentfield{471}{679}{В.~А.~Ковалёв}%
+  }%
+}
+\null
+\end{document}

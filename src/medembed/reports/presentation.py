@@ -8,11 +8,13 @@ import shutil
 import subprocess
 from copy import deepcopy
 from io import BytesIO
+from math import ceil, floor
 from pathlib import Path
 from statistics import mean
 from tempfile import TemporaryDirectory
 
 from ..paths import project_root
+from .examples import chestxdet_panels, load_examples
 from .write_finetuning_report import METHODS, num
 
 FONT = "Times New Roman"
@@ -76,20 +78,24 @@ class Slides:
         self.anchor = MSO_ANCHOR
         self.align = PP_ALIGN
 
+    def copy_design(self, source, shapes):
+        slide = self.deck.slides.add_slide(source.slide_layout)
+        background = source._element.cSld.bg
+        if background is not None:
+            slide._element.cSld.insert(0, deepcopy(background))
+        for shape in shapes:
+            if shape.shape_type == self.picture_type:
+                # The new slide must own its relationship to the crest.
+                slide.shapes.add_picture(
+                    BytesIO(shape.image.blob), shape.left, shape.top, shape.width, shape.height
+                )
+            else:
+                slide.shapes._spTree.insert_element_before(deepcopy(shape._element), "p:extLst")
+        return slide
+
     def page(self, title, subtitle=None):
         if self.frame_used:
-            slide = self.deck.slides.add_slide(self.frame.slide_layout)
-            slide.background.fill.solid()
-            slide.background.fill.fore_color.rgb = self.rgb(WHITE)
-            for shape in self.frame_shapes:
-                if shape.shape_type != self.picture_type:
-                    slide.shapes._spTree.insert_element_before(deepcopy(shape._element), "p:extLst")
-            # Add the crest as a picture so that the new slide owns its image relationship.
-            for shape in self.frame_shapes:
-                if shape.shape_type == self.picture_type:
-                    slide.shapes.add_picture(
-                        BytesIO(shape.image.blob), shape.left, shape.top, shape.width, shape.height
-                    )
+            slide = self.copy_design(self.frame, self.frame_shapes)
         else:
             slide = self.frame
             self.frame_used = True
@@ -141,15 +147,28 @@ class Slides:
     def foot(self, slide, content):
         self.text(slide, 0.72, 6.43, 11.9, content, 17, color=MUTED)
 
+    def picture(self, slide, image, x, y, w, h):
+        width, height = image.size
+        scale = min(w / width, h / height)
+        picture_width, picture_height = width * scale, height * scale
+        stream = BytesIO()
+        image.save(stream, format="PNG")
+        stream.seek(0)
+        slide.shapes.add_picture(
+            stream, self.inches(x + (w - picture_width) / 2),
+            self.inches(y + (h - picture_height) / 2),
+            self.inches(picture_width), self.inches(picture_height),
+        )
+
     def note(self, slide, duration, content):
         slide.notes_slide.notes_text_frame.text = f"{duration}\n{content}"
 
-    def table(self, slide, y, widths, headers, rows, *, row_height=0.71, size=17):
+    def table(self, slide, y, widths, headers, rows, *, x=0.72, row_height=0.71, size=17):
         data = [headers, *rows]
         table = slide.shapes.add_table(
             len(data),
             len(headers),
-            self.inches(0.72),
+            self.inches(x),
             self.inches(y),
             self.inches(sum(widths)),
             self.inches(len(data) * row_height),
@@ -172,6 +191,7 @@ class Slides:
                     paragraph.font.color.rgb = self.rgb(WHITE if i == 0 else INK)
                     if j:
                         paragraph.alignment = self.align.CENTER
+        return table
 
     def intervals(self, slide, rows, ticks, *, first_y=2.77, row_gap=1.04):
         """Draw a shared axis and editable confidence intervals."""
@@ -215,11 +235,10 @@ def add_opening(slides, primary, manifest):
     slide = slides.deck.slides[0]
     slides.note(
         slide,
-        "0:25",
-        "В этой работе я исследовал адаптацию BiomedCLIP для анализа фронтальных "
-        "рентгенограмм. В первой серии обучался только классификатор, во второй я дополнительно "
-        "дообучал последний блок визуального энкодера. Покажу, где эти способы дали выигрыш "
-        "и как меняется вывод при переносе на другой набор снимков.",
+        "0:20",
+        "Я исследовал адаптацию BiomedCLIP для анализа рентгенограмм. Сначала сравнил "
+        "начальные веса классификатора, затем проверил, как меняется результат "
+        "при дообучении последнего блока и на другом наборе снимков.",
     )
 
     slide = slides.page("Цель и задачи исследования")
@@ -230,7 +249,7 @@ def add_opening(slides, primary, manifest):
         2.02,
         11.9,
         "Оценить влияние текстовой инициализации и частичной настройки BiomedCLIP\n"
-        "на ранжирование рентгенограмм при неполной разметке и малой выборке.",
+        "на ранжирование фронтальных снимков при неполной разметке и малой выборке.",
         23,
     )
     slides.rule(slide, 0.72, 3.24, 12.61, 3.24)
@@ -240,21 +259,19 @@ def add_opening(slides, primary, manifest):
         0.72,
         4.02,
         11.9,
-        "1. Подготовить разбиения по пациентам и обработать неизвестные метки.\n"
-        "2. Сравнить начальные веса при фиксированном энкодере.\n"
-        "3. Сопоставить четыре варианта адаптации с AdamW.\n"
-        "4. Оценить перенос результата и стоимость подбора.",
-        22,
+        "1. Рассмотреть подходы к адаптации мультимодальных моделей.\n"
+        "2. Подготовить разбиения по пациентам и описать учёт меток и затрат на подбор.\n"
+        "3. Сравнить инициализации при фиксированном энкодере и проверить устойчивость.\n"
+        "4. Сопоставить четыре варианта адаптации с AdamW.\n"
+        "5. Оценить неопределённость на двух наборах и вычислительные затраты.",
+        20,
     )
     slides.note(
         slide,
-        "0:42",
-        "Моя цель — оценить, как инициализация и частичная настройка BiomedCLIP влияют "
-        "на ранжирование снимков при неполной разметке и ограниченном объёме обучения. "
-        "Изучив способы адаптации мультимодальных моделей, я подготовил разбиения, "
-        "сравнил начальные веса для классификатора и проверил четыре варианта обучения "
-        "в отдельной серии. Затем я оценил неопределённость результатов, перенос на другой "
-        "набор данных, объём разметки для подбора и вычислительные затраты.",
+        "0:29",
+        "Цель работы – оценить эффект текстовой инициализации и частичной настройки "
+        "при неполной разметке и малой выборке. Для этого я подготовил разбиения по пациентам, "
+        "сравнил варианты обучения, оценил неопределённость, затраты и перенос на другой набор.",
     )
 
     slide = slides.page("Объект, предмет и гипотезы")
@@ -269,29 +286,27 @@ def add_opening(slides, primary, manifest):
         (
             3.48,
             "Гипотеза 1",
-            f"При {primary['size']} пациентах и пяти эпохах SGD текстовый старт даёт более высокую\n"
-            "macro-AP, чем случайный, при фиксированном энкодере.",
+            f"При {primary['size']} пациентах на повтор и пяти эпохах SGD текстовый старт\n"
+            "даёт более высокую macro-AP, чем случайный, при фиксированном\n"
+            "энкодере и равных нормах начальных весов.",
         ),
         (
             4.72,
             "Гипотеза 2",
-            "В серии с AdamW эффект дообучения последнего блока на macro-AP\n"
+            "При обучении с AdamW эффект дообучения последнего блока на macro-AP\n"
             "зависит от инициализации классификатора.",
         ),
     )
     for y, label, explanation in entries:
         text(slide, 0.72, y, 2.12, label, 21, color=BLUE, bold=True)
         text(slide, 3.0, y, 9.6, explanation, 20)
-    slides.foot(slide, "Macro-AP — среднее значений average precision по признакам.")
+    slides.foot(slide, "Macro-AP – среднее значений average precision по признакам.")
     slides.note(
         slide,
-        "0:41",
-        "Я исследовал два способа адаптации одной мультимодальной модели при неполной разметке. "
-        "Первая гипотеза относится к фиксированному энкодеру. Я сравнил текстовые и случайные "
-        "начальные веса при равных нормах. Вторая гипотеза исследовательская. Я проверил, "
-        "меняется ли эффект дообучения последнего блока при смене инициализации. Основной "
-        "показатель — macro-AP. Я вычислял average precision для каждого признака "
-        "и усреднял эти значения с одинаковым весом.",
+        "0:31",
+        "Первая гипотеза касается преимущества текстовой инициализации при фиксированном "
+        "энкодере и равных нормах весов. Вторая проверяет, меняется ли эффект дообучения "
+        "при смене инициализации. Основная метрика – средняя AP по признакам.",
     )
 
     split = manifest["splits"]
@@ -307,7 +322,7 @@ def add_opening(slides, primary, manifest):
     )
     cards = [
         ("Обучение", person_count(primary["size"]), "пациентов на повтор\nв основном сравнении"),
-        ("Подбор настроек", validation, "пациента общей\nвнутренней валидации"),
+        ("Подбор настроек", validation, "пациента внутренней валидации\nпо одному снимку"),
         ("Экспертная оценка", images, f"снимка от {experts} пациентов"),
     ]
     for i, (heading, count, detail) in enumerate(cards):
@@ -321,7 +336,8 @@ def add_opening(slides, primary, manifest):
         0.72,
         5.06,
         11.9,
-        f"Серия AdamW · {selection_pool} пациентов на обучение и подбор",
+        f"AdamW · {person_count(training_pool)} уникальных пациентов на обучение · "
+        f"{selection_pool} вместе с подбором",
         20,
     )
     text(
@@ -333,18 +349,14 @@ def add_opening(slides, primary, manifest):
         23,
         bold=True,
     )
-    slides.foot(slide, "CheXpert — Irvin и соавт. (2019). ChestX-Det — Liu, Lian и Yu (2020).")
+    slides.foot(slide, "CheXpert – Irvin и соавт. (2019). ChestX-Det – Liu, Lian и Yu (2020).")
     slides.note(
         slide,
-        "0:52",
-        "Я разделил CheXpert по пациентам на обучение, подбор настроек и итоговую оценку. "
-        f"В основном сравнении я использовал три повтора по {primary['size']} пациентов. "
-        f"В серии AdamW в трёх повторах {person_count(training_pool)} уникальных пациентов "
-        f"пошли на обучение, ещё {validation} — на подбор. Общий пул — {selection_pool} пациентов. "
-        f"Экспертная выборка содержит {images} снимка от {experts} пациентов. "
-        "В CheXpert оценивались ателектаз, кардиомегалия, консолидация, отёк и плевральный выпот. "
-        f"На ChestX-Det я оценил четыре общих признака на {external} снимках. Настройки для "
-        "этой оценки я выбрал на внутренней валидации CheXpert.",
+        "0:36",
+        "В CheXpert пациенты в обучении, подборе настроек и экспертной оценке не пересекаются. "
+        f"В основном сравнении было по {primary['size']} пациентов на повтор. "
+        f"На экспертной выборке оценивались {images} снимка от {experts} пациентов, "
+        f"на ChestX-Det – {external} снимка по четырём общим признакам.",
     )
 
     slide = slides.page("Как текст задаёт начальные веса")
@@ -377,14 +389,37 @@ def add_opening(slides, primary, manifest):
     slides.foot(slide, "BiomedCLIP описан в работе Zhang и соавт. (2023).")
     slides.note(
         slide,
-        "0:47",
-        "Я получал из каждого снимка вектор из 512 компонент. Для каждого признака "
-        "я подавал текстовому энкодеру два описания, с признаком и без него. Разностью "
-        "нормированных текстовых векторов я инициализировал веса классификатора. На этапе "
-        "оценки классификатор получает представление снимка и выдаёт балл для каждого "
-        "признака. Я учитывал в функции потерь только известные метки. Маска сохраняет "
-        "различие между отрицательной и неизвестной меткой.",
+        "0:34",
+        "Визуальный энкодер даёт вектор снимка из 512 компонент. Для каждого признака "
+        "текстовый энкодер обрабатывает два описания – с признаком и без него. Разность "
+        "векторов задаёт начальный вес. При обучении учитываются только известные метки.",
     )
+
+
+def add_chexpert_example(slides, example, *, title, panel, takeaway, duration, notes):
+    slide = slides.page(title, f"CheXpert · рис. 2.1, {panel}")
+    rows = example["rows"]
+    for x, image, label in ((.72, example["marked"], "Область входа модели"),
+                            (3.84, example["cropped"], "Вход 224 × 224")):
+        slides.text(slide, x, 1.98, 2.84, label, 19, bold=True, center=True)
+        slides.picture(slide, image, x, 2.43, 2.84, 3.0)
+    for x in (3.55, 6.67):
+        slides.text(slide, x, 3.64, .30, "→", 20, center=True, color=BLUE)
+    table = slides.table(
+        slide, 1.98, (2.52, 1.03, 2.07), ("Признак", "Логит", "Метка эксперта"),
+        [(r["label"], num(r["logit"], 3), "Есть" if r["positive"] else "Нет") for r in rows],
+        x=6.99, row_height=.59, size=19,
+    )
+    for cell in table.iter_cells():
+        cell.margin_left = cell.margin_right = slides.inches(.07)
+    for i, row in enumerate(rows, 1):
+        if row["positive"]:
+            for cell in table.rows[i].cells:
+                cell.fill.fore_color.rgb = slides.rgb("DDEEEB")
+            table.cell(i, 2).text_frame.paragraphs[0].font.bold = True
+    slides.text(slide, .72, 5.76, 11.9, takeaway, 22)
+    slides.foot(slide, "Рамка показывает область обрезки. В центре — вход модели до нормализации.")
+    slides.note(slide, duration, notes)
 
 
 def add_experiment_design(slides, tune, protocol):
@@ -430,17 +465,73 @@ def add_experiment_design(slides, tune, protocol):
     slides.foot(slide, "Скорость обучения головы и эпоха выбраны отдельно для каждого варианта.")
     slides.note(
         slide,
-        "0:47",
-        "В первой серии я обучал только классификатор с SGD. Во второй серии я использовал "
-        f"AdamW и {protocol['train_patients_per_seed']} пациентов на повтор. "
-        "Я сопоставил два способа инициализации в каждом режиме энкодера. При частичной "
-        "настройке я обучал классификатор и двенадцатый блок. Разбиения, порядок мини-батчей "
-        "и сетка поиска были одинаковыми. По внутренней валидации для текстовых вариантов "
-        f"я выбрал {fixed['epoch']} эпох и скорость "
-        f"{num(fixed['rate'], 3)} у фиксированного энкодера, {partial['epoch']} эпох "
-        f"и {num(partial['rate'], 3)} у частично обучаемого. Разность поэтому относится "
-        "к двум отдельно настроенным процедурам.",
+        "0:36",
+        "В серии SGD энкодер фиксирован. В серии AdamW сравнивались четыре сочетания "
+        "режима энкодера и инициализации. При частичной настройке обновлялись классификатор "
+        "и последний блок. Внутри каждого повтора использовались одни разбиения и порядок мини-пакетов.",
     )
+
+
+def add_tuning(slides, runs, tuning, protocol):
+    slide = slides.page("Как подобраны настройки дообучения",
+                        "Текстовая инициализация · внутренняя валидация CheXpert")
+    epochs = (1, 5, 10)
+    methods = (
+        ("frozen_text", "Фиксированный энкодер", BLUE),
+        ("partial_text", "Частичная настройка", RUST),
+    )
+    curves = []
+    for method, label, color in methods:
+        choice = tuning["selected"][method]
+        histories = [
+            load_run(runs, f"encoder-finetuning/candidates/{method}-lr{choice['rate']:g}-seed{seed}/complete")["history"]
+            for seed in protocol["seeds"]
+        ]
+        values = [mean(next(row["macro_ap"] for row in history if row["epoch"] == epoch)
+                       for history in histories) for epoch in epochs]
+        curves.append((label, color, choice, values))
+
+    scores = [value for _, _, _, values in curves for value in values]
+    first_tick = floor(min(scores) * 100)
+    last_tick = max(first_tick + 1, ceil(max(scores) * 100))
+    left, right, top, bottom = 1.78, 8.30, 2.44, 5.57
+
+    def plot_x(epoch):
+        return left + (right - left) * (epoch - 1) / 9
+
+    def plot_y(score):
+        return bottom - (bottom - top) * (100 * score - first_tick) / (last_tick - first_tick)
+
+    slides.text(slide, .72, 1.98, 7.7, "Валидационная macro-AP", 17, color=MUTED)
+    tick_step = max(1, ceil((last_tick - first_tick) / 5))
+    for tick in range(first_tick, last_tick + 1, tick_step):
+        y = plot_y(tick / 100)
+        slides.rule(slide, left, y, right, y)
+        slides.text(slide, .75, y - .13, .91, num(tick / 100, 2), 14, color=MUTED, center=True)
+    slides.rule(slide, left, top, left, bottom, color=MUTED)
+    for epoch in epochs:
+        x = plot_x(epoch)
+        slides.text(slide, x - .22, 5.65, .44, str(epoch), 15, center=True, color=MUTED)
+    slides.text(slide, left, 6.02, right - left, "Эпоха", 16, color=MUTED, center=True)
+
+    for y, (label, color, choice, values) in zip((2.43, 4.03), curves, strict=True):
+        points = [(plot_x(epoch), plot_y(value)) for epoch, value in zip(epochs, values, strict=True)]
+        for start, end in zip(points, points[1:]):
+            slides.rule(slide, *start, *end, color=color, width=2)
+        for epoch, (x, point_y) in zip(epochs, points, strict=True):
+            selected = epoch == choice["epoch"]
+            diameter = .19 if selected else .09
+            slides.rectangle(slide, x - diameter / 2, point_y - diameter / 2, diameter, diameter,
+                             color, kind=slides.shape.DIAMOND if selected else slides.shape.OVAL)
+        slides.rectangle(slide, 8.85, y, 3.76, 1.17)
+        slides.text(slide, 9.02, y + .12, 3.42, label, 18, color=color, bold=True)
+        slides.text(slide, 9.02, y + .49, 3.42,
+                    f"Эпоха {choice['epoch']} · скорость {num(choice['rate'], 3)}", 17)
+    slides.foot(slide, "Линии — средние по трём повторам. Ромб отмечает выбранную эпоху.")
+    slides.note(slide, "0:29",
+                "Параметры подбирались отдельно на внутренней валидации. Для фиксированного "
+                "энкодера выбраны десятая эпоха и скорость 0,003. Для частичной настройки "
+                "выбраны пятая эпоха и скорость 0,001. Скорости относятся к классификатору.")
 
 
 def add_results(slides, full, steps, tune, uncertainty):
@@ -462,13 +553,10 @@ def add_results(slides, full, steps, tune, uncertainty):
     slides.foot(slide, "Интервал получен парным бутстрепом по пациентам экспертной выборки.")
     slides.note(
         slide,
-        "0:44",
-        f"При {primary['size']} обучающих пациентах и пяти эпохах SGD я получил разность "
-        f"{improvement}. При переходе от случайного старта к текстовому macro-AP выросла "
-        f"с {random_ap} до {text_ap}. При парном бутстрепе я использовал одни и те же перевыборки "
-        "для обеих моделей. Нижняя граница интервала положительна. В среднем больше всего "
-        "прибавил отёк, а для кардиомегалии точечная разность отрицательна. Поэтому общий "
-        "прирост не следует переносить на каждый признак.",
+        "0:37",
+        f"При пяти эпохах SGD macro-AP выросла с {random_ap} до {text_ap}. "
+        f"Разность составила {improvement}, а нижняя граница парного интервала выше нуля. "
+        "Больше всего прибавил отёк. Для кардиомегалии точечная разность отрицательна.",
     )
 
     slide = slides.page(
@@ -492,15 +580,11 @@ def add_results(slides, full, steps, tune, uncertainty):
     slides.foot(slide, "Для 160 обновлений парный 95% ДИ допускает оба направления разности.")
     slides.note(
         slide,
-        "0:45",
-        "Здесь я использовал те же обучающие выборки и менял число обновлений. "
-        "На графике показана разность между текстовым и случайным стартами. После восьми "
-        f"обновлений она составляет {num(step_rows[0]['delta'], signed=True)}, после 160 — "
-        f"{num(step_rows[-1]['delta'], signed=True)}, причём последний интервал пересекает "
-        "ноль. На 24 дополнительных обучающих группах я проверил устойчивость результата "
-        "на той же экспертной выборке. Контрольный решатель полного риска дал практически одинаковые "
-        "решения с обоих стартов. Эти результаты согласуются с тем, что польза текстового "
-        "старта проявляется прежде всего при ограниченном числе обновлений.",
+        "0:33",
+        f"После восьми обновлений разность равна {num(step_rows[0]['delta'], signed=True)}, "
+        f"после 160 – {num(step_rows[-1]['delta'], signed=True)}. Последний интервал "
+        "включает ноль. При оптимизации полного риска до сходимости решения с обоих стартов "
+        "практически совпали.",
     )
 
     contrasts = contrast_rows(uncertainty)
@@ -526,23 +610,75 @@ def add_results(slides, full, steps, tune, uncertainty):
         for key in ("frozen_text", "partial_text")
     }
     auroc = f"{num(external['frozen_text'])} → {num(external['partial_text'])}"
-    text(slide, 0.72, 5.79, 11.9, f"Macro-AUROC на ChestX-Det · {auroc}", 20)
+    text(slide, 0.72, 5.53, 11.9, f"Macro-AUROC на ChestX-Det · {auroc}", 20)
+    text(slide, 0.72, 5.98, 11.9, "Скорость обучения и эпоха подобраны отдельно для каждого варианта.", 17)
     slides.foot(
         slide, f"Одновременные 95% ДИ для {uncertainty['family_size']} контрастов на двух наборах."
     )
     slides.note(
         slide,
-        "0:55",
-        f"На CheXpert я получил прирост macro-AP при текстовом старте "
-        f"{num(chexpert['estimate'], signed=True)}. Для ChestX-Det точечная разность равна "
-        f"{num(chestxdet['estimate'], signed=True)}, и интервал {interval(chestxdet['simultaneous_ci_95'])} "
-        "допускает и ухудшение, и улучшение. Я рассчитал одновременные интервалы "
-        "для четырёх контрастов на каждом наборе. На внешнем наборе точечная "
-        "macro-AUROC снизилась. Состав признаков, частоты и правила разметки различаются "
-        "между наборами. Выводы основаны на разностях внутри каждого набора.",
+        "0:39",
+        f"На CheXpert прирост при текстовом старте равен {num(chexpert['estimate'], signed=True)}. "
+        f"На ChestX-Det он равен {num(chestxdet['estimate'], signed=True)}, но интервал включает ноль. "
+        "На внешнем наборе точечная macro-AUROC снизилась. Интервалы одновременные для восьми "
+        "контрастов, параметры каждого варианта подбирались отдельно.",
     )
 
     return improvement, chexpert, chestxdet
+
+
+def add_chestxdet_example(slides, cases):
+    slide = slides.page("Пример ошибки на ChestX-Det", "Один признак · два снимка · один вариант модели")
+    for x, (image, heading) in zip((.72, 4.74, 8.76), chestxdet_panels(cases), strict=True):
+        slides.text(slide, x, 1.87, 3.85, heading, 17, bold=True, center=True)
+        slides.picture(slide, image, x, 2.22, 3.85, 2.40)
+    slides.text(slide, 4.08, 3.16, .43, "→", 23, color=BLUE, center=True)
+    for x, case, label, color in zip((.72, 6.79), cases, ("С меткой выпота", "Без метки выпота"),
+                                     (BLUE, RUST), strict=True):
+        slides.rectangle(slide, x, 4.73, 5.82, .68)
+        slides.text(slide, x + .19, 4.86, 4.19, label, 20, bold=True)
+        slides.text(slide, x + 4.35, 4.81, 1.25, num(case["logit"], 3), 26,
+                    bold=True, color=color, center=True)
+    left, right, y = 2.74, 10.56, 5.66
+    slides.rule(slide, left, y, right, y, color=MUTED)
+    for tick in (0, .1, .2, .3, .4, .5, .6):
+        x = left + (right - left) * tick / .6
+        slides.rule(slide, x, y, x, y + .07, color=MUTED)
+        slides.text(slide, x - .18, y + .08, .36, num(tick, 1), 13, center=True, color=MUTED)
+    for case, color, marker in zip(cases, (BLUE, RUST),
+                                   (slides.shape.OVAL, slides.shape.DIAMOND), strict=True):
+        x = left + (right - left) * case["logit"] / .6
+        slides.rectangle(slide, x - .075, y - .075, .15, .15, color, kind=marker)
+    slides.text(slide, .72, 5.55, 1.88, "Шкала логита", 16, color=MUTED)
+    low, high = (num(case["logit"], 3) for case in cases)
+    slides.text(slide, .72, 6.08, 11.9, f"{high} > {low}: модель поставила снимок без метки выпота выше.",
+                22, bold=True)
+    slides.text(slide, .72, 6.53, 11.9, "Маска и контуры взяты из разметки. Логит рассчитан для всего снимка.",
+                16, color=MUTED)
+    slides.note(slide, "0:32",
+                "Слева показана маска выпота из разметки ChestX-Det, в центре два контура крупнее. "
+                "У снимка справа такой метки нет, "
+                "но модель ставит этот снимок выше: 0,467 больше 0,409. "
+                "Это ошибка ранжирования относительно разметки. Оценки взяты из повтора 17 "
+                "частичной настройки с текстовой инициализацией.")
+
+
+def add_limitations(slides):
+    slide = slides.page("Ограничения исследования")
+    for y, title, body in (
+        (1.67, "Данные", "Один энкодер. Пять признаков на CheXpert, четыре на ChestX-Det."),
+        (2.97, "Оценка", "Оценочные наборы использовались повторно. Связь снимков ChestX-Det\n"
+                          "с пациентами неизвестна."),
+        (4.53, "Применимость", "Калибровку и качество при клинических порогах не оценивали."),
+    ):
+        slides.rule(slide, .72, y, 12.61, y)
+        slides.text(slide, .72, y + .22, 2.47, title, 22, color=BLUE, bold=True)
+        slides.text(slide, 3.27, y + .22, 9.34, body, 21)
+    slides.foot(slide, "Дальнейшая проверка требует независимой выборки с группировкой по пациентам.")
+    slides.note(slide, "0:26",
+                "Исследование ограничено одним энкодером и выбранными признаками. "
+                "Оценочные наборы использовались повторно, а снимки ChestX-Det нельзя "
+                "сгруппировать по пациентам. Для переноса результатов нужна независимая выборка.")
 
 
 def add_closing(slides, improvement, chexpert, chestxdet, uncertainty):
@@ -558,40 +694,35 @@ def add_closing(slides, improvement, chexpert, chestxdet, uncertainty):
         ),
         (
             num(expert_interaction["estimate"], signed=True),
-            "Гипотеза 2. На CheXpert эффект дообучения был выше\n"
-            "при текстовом старте, чем при случайном.",
+            "Гипотеза 2. Взаимодействие на CheXpert\n"
+            "Разность эффектов при двух стартах.",
             BLUE,
         ),
         (
             num(external_interaction["estimate"], signed=True),
-            "На ChestX-Det интервал разности этих эффектов\nвключает ноль.",
+            "Взаимодействие на ChestX-Det\nОдновременный 95% ДИ включает ноль.",
             RUST,
         ),
     ]
-    slides.text(slide, 0.72, 1.53, 11.89, "Разности macro-AP", 16, color=MUTED)
+    slides.text(slide, 0.72, 1.53, 11.89, "Разности macro-AP после подбора настроек", 16, color=MUTED)
     for y, (value, detail, color) in zip((2.05, 3.53, 5.01), conclusions, strict=True):
         slides.rule(slide, 0.72, y, 12.61, y)
         slides.text(slide, 0.72, y + 0.29, 2.69, value, 31, bold=True, color=color)
         slides.text(slide, 3.46, y + 0.28, 9.15, detail, 21)
     slides.note(
         slide,
-        "0:49",
-        "В первом сравнении я получил преимущество текстовых весов при пяти эпохах SGD. "
-        "По второй гипотезе я получил положительную разность эффектов на CheXpert. "
-        "На ChestX-Det интервал этой разности включает ноль. Если сравнивать только "
-        f"варианты с текстовым стартом, выигрыш при дообучении составил "
-        f"{num(chexpert['estimate'], signed=True)} на CheXpert и "
-        f"{num(chestxdet['estimate'], signed=True)} на ChestX-Det. Для внешнего результата "
-        "интервал тоже включает ноль. Я использовал прежнюю экспертную выборку CheXpert "
-        "и бутстреп по снимкам ChestX-Det. Следующий шаг — оценка на новых данных "
-        "с группировкой снимков по пациентам.",
+        "0:38",
+        "Первое сравнение поддерживает гипотезу о пользе текстовой инициализации при пяти "
+        "эпохах SGD. Для второй гипотезы сравнивались эффекты дообучения при двух стартах: "
+        "на CheXpert интервал выше нуля, на ChestX-Det включает ноль. Эта серия имеет "
+        "исследовательский характер, результат нужно проверить на независимой выборке.",
     )
 
 
 def add_reserve(slides, tune, uncertainty, robustness, peer, budget_runs):
     slide = slides.page(
         "Резерв · четыре варианта адаптации",
-        "Метрики усреднены по трём повторам. Интервалы строились для разностей macro-AP.",
+        "Отдельный подбор настроек для каждого варианта · средние по трём повторам",
     )
     names = (
         "Фиксированный · случайный старт",
@@ -696,7 +827,7 @@ def add_reserve(slides, tune, uncertainty, robustness, peer, budget_runs):
         for row in peer["cells"]
         if row["budget"] == 100 and row["reference"] == "lp_text"
     }
-    labels = {"shared_validation": "Общая валидация · AP", "total_budget": "Полный лимит · BCE"}
+    labels = {"shared_validation": "Отдельная валидация · AP", "total_budget": "Общий лимит · BCE"}
     slide = slides.page(
         "Резерв · что входит в бюджет разметки", "CheXpert · текстовый SGD минус LP+text-Bin"
     )
@@ -719,7 +850,7 @@ def add_reserve(slides, tune, uncertainty, robustness, peer, budget_runs):
     slides.text(
         slide, 0.72, 5.31, 11.9, "Между режимами меняются и состав выборок, и критерий подбора.", 20
     )
-    slides.foot(slide, "LP+text-Bin — бинарная адаптация опубликованного метода.")
+    slides.foot(slide, "LP+text-Bin – бинарная адаптация опубликованного метода.")
     slides.note(
         slide,
         "Резерв",
@@ -733,8 +864,25 @@ def build_deck(runs, template):
     full = load_run(runs, "full/metrics")
     tuning = load_run(runs, "encoder-finetuning/metrics")
     uncertainty = load_run(runs, "encoder-finetuning/uncertainty")
+    protocol = load_run(runs, "encoder-finetuning/protocol")
+    expert_cases, cases, _ = load_examples(runs)
     add_opening(slides, full["primary"], load_run(runs, "encoder-finetuning/manifest"))
-    add_experiment_design(slides, tuning, load_run(runs, "encoder-finetuning/protocol"))
+    first, second = expert_cases
+    add_chexpert_example(
+        slides, first, title="Первый снимок CheXpert: плевральный выпот", panel="а",
+        takeaway="Для каждого признака модель выдаёт отдельный логит.", duration="0:29",
+        notes="На первом снимке эксперт отметил плевральный выпот. Слева показана область "
+              "обрезки, в центре вход модели до нормализации. Справа пять отдельных логитов "
+              "и экспертная разметка. Для перевода логита в решение нужен порог.",
+    )
+    add_chexpert_example(
+        slides, second, title="Второй снимок CheXpert: кардиомегалия и отёк", panel="б",
+        takeaway="На втором снимке эксперт отметил два признака.", duration="0:16",
+        notes="На втором снимке отмечены кардиомегалия и отёк. Модель выдаёт все пять логитов, "
+              "а экспертная отметка может быть положительной сразу для нескольких признаков.",
+    )
+    add_experiment_design(slides, tuning, protocol)
+    add_tuning(slides, runs, tuning, protocol)
     results = add_results(
         slides,
         full,
@@ -742,7 +890,12 @@ def build_deck(runs, template):
         tuning,
         uncertainty,
     )
+    add_chestxdet_example(slides, cases)
+    add_limitations(slides)
     add_closing(slides, *results, uncertainty)
+    title = slides.deck.slides[0]
+    final_title = slides.copy_design(title, title.shapes)
+    slides.note(final_title, "0:06", "Спасибо за внимание. Готов ответить на вопросы.")
     add_reserve(
         slides,
         tuning,

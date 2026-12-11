@@ -17,6 +17,9 @@ from matplotlib.ticker import FuncFormatter, FixedLocator
 import numpy as np
 
 from ..paths import project_root
+from .examples import (
+    ANNOTATIONS, MANIFEST, PREDICTIONS, PROTOCOL, chestxdet_panels, load_examples,
+)
 
 ROOT = project_root()
 OUT = ROOT / "runs/coursework-figures"
@@ -33,10 +36,14 @@ SOURCES = {}
 FIGURES = []
 
 
-def load(relative):
+def read_source(relative):
     raw = (ROOT / relative).read_bytes()
     SOURCES[relative] = hashlib.sha256(raw).hexdigest()
-    return json.loads(raw)
+    return raw
+
+
+def load(relative):
+    return json.loads(read_source(relative))
 
 
 def num(value, digits=3, signed=False):
@@ -83,7 +90,7 @@ def study_design():
     box(5.3, 4.95, 4.55, 1.05, "Внутренняя валидация\n6 453 пациента; выбор настроек")
     arrow((2.45, 6.65), (2.45, 6.0)); arrow((7.55, 6.65), (7.55, 6.0))
     box(.15, 3.0, 4.55, 1.25, "Фиксированный BiomedCLIP\nВизуальные представления\nи текстовые прототипы")
-    box(5.3, 3.0, 4.55, 1.25, "Линейный классификатор\nТекстовый / случайный старт\nОбщие батчи и маска меток")
+    box(5.3, 3.0, 4.55, 1.25, "Линейный классификатор\nТекстовый / случайный старт\nОбщие мини-пакеты и маска меток")
     arrow((2.45, 4.95), (2.45, 4.25)); arrow((4.7, 3.62), (5.3, 3.62))
     arrow((7.55, 4.95), (7.55, 4.25))
     box(.15, 1.25, 9.7, .95, "Экспертная оценка: 202 снимка 200 пациентов\nРазность macro-AP; парный бутстреп по пациентам", "#E5F1F0")
@@ -363,6 +370,82 @@ def finetuning_effects():
     save(fig,"finetuning-effects",[source],records)
 
 
+def example_figures():
+    expert_cases, cases, image_paths = load_examples(ROOT / "runs")
+    experiment_sources = [f"runs/{name}" for name in (MANIFEST, PREDICTIONS, PROTOCOL)]
+    expert_sources = experiment_sources + [example["path"] for example in expert_cases]
+    external_sources = experiment_sources + [f"runs/{ANNOTATIONS}"] + image_paths
+    for source in dict.fromkeys(expert_sources + external_sources):
+        read_source(source)
+
+    fig, axes = plt.subplots(2, 3, figsize=(WIDTH, 4.0),
+                             gridspec_kw={"width_ratios": [1, 1, 2.05]})
+    fig.subplots_adjust(left=.02, right=.99, bottom=.025, top=.91, wspace=.20, hspace=.20)
+    for ax, heading in zip(axes[0, :2], ("Область входа модели", "Вход 224 × 224"), strict=True):
+        ax.set_title(heading, fontsize=9)
+    for panels, example, label in zip(axes, expert_cases, ("а", "б"), strict=True):
+        rows = example["rows"]
+        for ax, image in zip(panels[:2], (example["marked"], example["cropped"]), strict=True):
+            ax.imshow(image)
+            ax.axis("off")
+        panels[0].text(.035, .95, f"{label})", transform=panels[0].transAxes, va="top",
+                       fontsize=10, weight="bold", bbox={"facecolor": "white", "edgecolor": "none"})
+        for current, following in zip(panels[:-1], panels[1:], strict=True):
+            x = (current.get_position().x1 + following.get_position().x0) / 2
+            y = (current.get_position().y0 + current.get_position().y1) / 2
+            fig.text(x, y, "→", ha="center", va="center", fontsize=10)
+        panels[2].axis("off")
+        table = panels[2].table(
+            cellText=[[r["label"], num(r["logit"]), "Есть" if r["positive"] else "Нет"] for r in rows],
+            colLabels=["Признак", "Логит", "Экспертная\nметка"],
+            colWidths=[.50, .20, .30], cellLoc="center", bbox=[0, 0, 1, 1],
+        )
+        table.auto_set_font_size(False)
+        table.set_fontsize(9)
+        for (i, j), cell in table.get_celld().items():
+            cell.set_linewidth(.55)
+            cell.PAD = .055
+            cell.set_edgecolor("#B7C7D1")
+            cell.set_facecolor("#E5F1F0" if not i or rows[i - 1]["positive"] else "white")
+            if j == 0:
+                cell.set_text_props(ha="left")
+            if not i or (j == 2 and rows[i - 1]["positive"]):
+                cell.set_text_props(weight="bold")
+    save(fig, "example-chexpert", expert_sources, [example["rows"] for example in expert_cases])
+
+    fig = plt.figure(figsize=(WIDTH, 3.25))
+    grid = fig.add_gridspec(2, 3, height_ratios=[3.2, 1], left=.065, right=.96,
+                            top=.87, bottom=.19, wspace=.10, hspace=.13)
+    for i, (image, heading) in enumerate(chestxdet_panels(cases)):
+        ax = fig.add_subplot(grid[0, i])
+        ax.imshow(image)
+        if i == 1:
+            heading = "Увеличенный фрагмент\nДва контура выпота"
+        else:
+            heading = heading.replace(" · ", "\n")
+        ax.set_title(heading, fontsize=9, weight="bold")
+        ax.axis("off")
+    ax = fig.add_subplot(grid[1, :])
+    ax.set(xlim=(0, .6), xticks=np.arange(0, .61, .1), ylim=(-.32, .36),
+           yticks=[], xlabel="Логит для плеврального выпота")
+    ax.spines[["left", "top", "right"]].set_visible(False)
+    ax.spines["bottom"].set_position(("data", 0))
+    ax.spines["bottom"].set_color("#728393")
+    decimals(ax, "x", digits=1)
+    for case, marker, color in zip(cases, ("o", "D"), ("#007C83", "#94602F"), strict=True):
+        score = case["logit"]
+        ax.plot(score, 0, marker, color=color, markersize=6)
+        status = "С меткой" if case["positive"] else "Без метки"
+        label_x = score - .015 if case["positive"] else .6
+        ax.text(label_x, .17, f"{status} · {num(score)}", ha="right", va="center",
+                fontsize=11, weight="bold")
+    low, high = (num(case["logit"]) for case in cases)
+    fig.text(.5, .045, f"{high} > {low}: снимок без метки выпота ранжирован выше",
+             ha="center", va="center", fontsize=10, weight="bold")
+    save(fig, "example-chestxdet", external_sources,
+         [{k: value for k, value in case.items() if k not in {"image", "zoom"}} for case in cases])
+
+
 def main():
     plt.rcParams.update({"font.family":"DejaVu Sans", "font.size":10,
                          "axes.titlesize":10,"axes.labelsize":10,"xtick.labelsize":9,
@@ -375,7 +458,7 @@ def main():
     grid("zero-grid","runs/zero-grid/metrics.json")
     grid("zero-grid-refinement","runs/zero-grid-refinement/metrics.json")
     label_policy();peer_budget();factor_effects();external()
-    finetuning_design();finetuning_curves();finetuning_effects()
+    finetuning_design();finetuning_curves();finetuning_effects();example_figures()
     manifest={"source_sha256":SOURCES,"figures":FIGURES,"text_width_mm":170,
               "renderer_sha256":hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
               "minimum_font_pt":9,"statistical_resampling":False}

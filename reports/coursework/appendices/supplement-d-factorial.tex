@@ -1,37 +1,37 @@
-\appendixheading{Г}{Дополнительные оценки факторного плана}\label{app:factor-details}
+\appendixheading{Е}{Дополнительные оценки факторного плана}\label{app:factor-details}
 
-План проверяет объём обучения, объём валидации и критерий настройки при фиксированном банке кандидатов. В обеих таблицах интервалы скорректированы совместно с основными эффектами для семейства всех 64 контрастов.
+В факторном эксперименте менялись объёмы обучающей и валидационной выборок и критерий подбора параметров. Список сравниваемых моделей был фиксирован. Для оценок в двух таблицах и для главных эффектов построены одновременные интервалы в общем семействе из 64 контрастов.
 
-Взаимодействие размера валидации и критерия настройки приведено в таблице~\ref{tab:coursework-18}.
+Эффекты увеличения валидационной выборки при двух критериях подбора и их взаимодействие приведены в таблице~\ref{tab:coursework-18}.
 
 \begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2667}}|
   >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2667}}|
   >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2667}}|
-  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2000}}|}
-\caption{Взаимодействие объёма валидации и критерия настройки}\label{tab:coursework-18}\\
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2000}}|}
+\caption{Эффекты объёма валидации на разность macro-AP при двух критериях подбора}\label{tab:coursework-18}\\
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 B
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Эффект валидации при AP
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Эффект валидации при BCE
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Взаимодействие {[}одновременный 95\% ДИ{]}
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endfirsthead
 \continuedtableheading
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 B
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Эффект валидации при AP
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Эффект валидации при BCE
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Взаимодействие {[}одновременный 95\% ДИ{]}
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endhead
 \hline
@@ -47,36 +47,36 @@ B
 500 & −0,0060 & +0,0007 & +0,0067 {[}−0,0110; +0,0244{]} \\
 \end{longtable}
 
-Контроль общего набора оцениваемых AP-признаков приведён в таблице~\ref{tab:coursework-19}. Набор определяется малой валидацией и затем сохраняется при увеличении её размера.
+В таблице~\ref{tab:coursework-19} валидационные выборки сравниваются при одном и том же наборе признаков. В анализ включаются только признаки, для которых AP вычисляется на малой валидационной выборке.
 
 \begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.3077}}|
-  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|
-  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|
-  >{\raggedright\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|}
-\caption{Контроль при одинаковом наборе оцениваемых признаков}\label{tab:coursework-19}\\
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|
+  >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2308}}|}
+\caption{Эффекты объёма валидации при общем наборе признаков для подбора}\label{tab:coursework-19}\\
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 B
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 AP текста: большая − малая {[}ДИ{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 AP LP+text: большая − малая {[}ДИ{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Разность D: большая − малая {[}ДИ{]}
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endfirsthead
 \continuedtableheading
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 B
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 AP текста: большая − малая {[}ДИ{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 AP LP+text: большая − малая {[}ДИ{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Разность D: большая − малая {[}ДИ{]}
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endhead
 \hline

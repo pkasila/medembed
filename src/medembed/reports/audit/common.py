@@ -9,6 +9,7 @@ from ...paths import project_root
 
 ROOT = project_root()
 PAPER = ROOT / "reports" / "coursework" / "main.tex"
+BUILD = PAPER.parent / "build"
 
 
 def load_json(relative_path):
@@ -71,14 +72,18 @@ def check_table_cells(row, expected, description, key):
             )
 
 
+def check_local_link(target):
+    if target.startswith(("http://", "https://", "#", "mailto:")):
+        return
+    relative = target.replace(r"\_", "_").replace(r"\#", "#").split("#", 1)[0]
+    if relative and not (BUILD / relative).resolve().is_file():
+        raise ValueError(f"Broken link from the coursework build directory: {target}")
+
+
 def check_links(text):
     pattern = re.compile(r"!?\[[^\]]*\]\(([^)]+)\)")
     for target in pattern.findall(text):
-        if target.startswith(("http://", "https://", "#", "mailto:")):
-            continue
-        relative = target.split("#", 1)[0]
-        if relative and not (PAPER.parent / relative).exists() and not (ROOT / relative).exists():
-            raise ValueError(f"Broken local Markdown link: {target}")
+        check_local_link(target)
 
 
 def latex_table_to_markdown(block):
@@ -99,6 +104,7 @@ def latex_table_to_markdown(block):
     body = body.replace(r"\end{longtable}", "")
     body = re.sub(r"\\begin\{minipage\}\[[^]]*\]\{[^}]*\}", "", body)
     body = body.replace(r"\end{minipage}", "")
+    body = body.replace(r"\begin{tableheadcell}", "").replace(r"\end{tableheadcell}", "")
     body = re.sub(r"\\(?:toprule|midrule|bottomrule|endhead|endlastfoot)", "", body)
     body = re.sub(r"\\noalign\{[^}]*\}", "", body)
     body = re.sub(r"\\label\{[^}]+\}", "", body)

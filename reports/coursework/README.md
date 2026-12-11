@@ -1,17 +1,17 @@
 # Исходники курсовой
 
-- `main.tex` и `supplement.tex` — точки входа основного текста и электронного приложения.
+- `main.tex` – точка входа курсовой со списком литературы и всеми приложениями.
 - `preamble.tex` — общие пакеты, макросы и оформление.
 - `chapters/`, `appendices/`, `frontmatter.tex`, `conclusion.tex`, `references.tex` — содержимое документов.
 - Численные фрагменты и рисунки генерируются из результатов в `runs/`.
 
-Соберите оба PDF после завершения требуемых экспериментов:
+Соберите PDF после завершения требуемых экспериментов:
 
 ```bash
 medembed report build
 ```
 
-Готовые документы появятся в `reports/coursework/build/main.pdf` и `reports/coursework/build/supplement.pdf`. Затем проверьте утверждения и ссылки:
+Готовая курсовая появится в `reports/coursework/build/main.pdf`. Сборка проверяет лимит в 60 страниц от титульного листа до конца заключения. Список литературы и приложения входят в общий объём PDF. Затем проверьте утверждения и ссылки:
 
 ```bash
 medembed report audit
@@ -28,6 +28,6 @@ python -m pip install -e ".[presentation]"
 medembed report presentation
 ```
 
-Для экспорта PDF нужны LibreOffice и Times New Roman или метрически совместимый Liberation Serif. [Шаблон](presentation-template.pptx) хранит титул и рамку слайда из исходной презентации. [Модуль генерации](../../src/medembed/reports/presentation.py) собирает 10 слайдов доклада на 7–8 минут и 3 слайда для вопросов. В `reports/coursework/build/` появляются `coursework-presentation.pptx` с заметками докладчика и `coursework-presentation.pdf` для просмотра и показа.
+Для экспорта PDF нужны LibreOffice и Times New Roman или метрически совместимый Liberation Serif. [Шаблон](presentation-template.pptx) хранит титул и рамку слайда из исходной презентации. [Модуль генерации](../../src/medembed/reports/presentation.py) собирает 16 слайдов доклада на 7–8 минут и 3 слайда для вопросов. В `reports/coursework/build/` появляются `coursework-presentation.pptx` с заметками докладчика и `coursework-presentation.pdf` для просмотра и показа.
 
-Для сборки нужны сохранённые JSON из `runs/full/`, `runs/fixed-steps/`, `runs/encoder-finetuning/`, `runs/robustness/` и `runs/peer-comparison/`. Слайды содержат агрегированные результаты. Исходные снимки, индивидуальные оценки и контрольные точки моделей для этой команды не требуются.
+Для сборки нужны сохранённые результаты из `runs/full/`, `runs/fixed-steps/`, `runs/encoder-finetuning/`, `runs/robustness/` и `runs/peer-comparison/`. Для наглядных примеров используются снимки по путям из манифеста дообучения, сохранённые логиты повтора 17 и контуры выпота из разметки ChestX-Det. И в курсовой, и в презентации показаны два снимка CheXpert. Контрольные точки моделей для сборки не требуются.

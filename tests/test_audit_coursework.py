@@ -3,7 +3,7 @@ import unittest
 from unittest.mock import patch
 
 from medembed.reports.audit_coursework import (check_document_structure, check_input_protocol,
-                             latex_table_to_markdown, table_rows)
+                             check_references, latex_table_to_markdown, table_rows)
 
 
 class CourseworkAuditTests(unittest.TestCase):
@@ -38,12 +38,33 @@ class CourseworkAuditTests(unittest.TestCase):
                 check_document_structure(tex)
 
     def test_local_link_with_fragment(self):
-        check_document_structure(r"\href{README.md\#section}{Описание}")
+        check_document_structure(r"\href{../../../README.md\#section}{Описание}")
+        with self.assertRaises(ValueError):
+            check_document_structure(r"\href{README.md\#section}{Описание}")
 
     def test_only_declared_external_labels_are_accepted(self):
         check_document_structure(r"\label{local}\ref{supp-table}", {"supp-table"})
         with self.assertRaises(ValueError):
             check_document_structure(r"\ref{supp-missing}", {"supp-table"})
+
+    def test_bibliography_follows_first_citation_including_appendices(self):
+        first = r"\item\label{bib:chestx} ChestX-Det \url{https://example.org/1}"
+        second = r"\item\label{bib:scarcity} Navigating Data Scarcity \url{https://example.org/2}"
+        bibliography = r"""
+\chapter*{Список использованных источников}
+\begin{enumerate}
+%s
+%s
+\end{enumerate}
+\appendixheading{А}{Tests}
+"""
+        main = r"[\ref{bib:scarcity}]"
+        appendix = r"[\ref{bib:chestx}]"
+        check_references(main + bibliography % (second, first) + appendix)
+        with self.assertRaisesRegex(ValueError, "order of first citation"):
+            check_references(main + bibliography % (first, second) + appendix)
+        with self.assertRaisesRegex(ValueError, "Reference/citation mismatch"):
+            check_references(main + bibliography % (first, second))
 
     def test_changed_or_missing_query_text_is_rejected(self):
         source = ("Chest X-ray with {q}. Chest X-ray without {q}. "

@@ -1,36 +1,37 @@
-\appendixheading{В}{Проверка границы на новых обучающих группах}\label{app:new-cohorts}
+\appendixheading{Г}{Проверка границы на новых группах}\label{app:new-cohorts}
 
-При 320 обновлениях сравнение повторено на 24 новых группах CheXpert, не пересекающихся с предыдущими обучающими группами. Вложенные бюджеты составляют 200, 225 и 250 пациентов. BiomedCLIP фиксирован; скорость обучения --- 0,5, L2 --- 0,001, батч --- 64; используются три общих порядка батчей. Парный бутстреп пересэмплирует прежних экспертных пациентов и новые обучающие группы; одновременное покрытие относится к трём бюджетам.
+При 320 обновлениях сравнение повторили на 24 группах CheXpert, не пересекающихся с прежними обучающими группами. Вложенные подвыборки включали 200, 225 или 250 пациентов. Энкодер BiomedCLIP был фиксирован. Скорость обучения составляла 0,5, коэффициент L2-регуляризации – 0,001, размер мини-пакета – 64. Использованы три общих для обоих классификаторов порядка мини-пакетов. При парном бутстрепе повторно отбирались экспертные пациенты и новые обучающие группы. Одновременные интервалы охватывают сравнения при всех трёх объёмах выборки.
 
-Сопоставление прежних и новых групп приведено в таблице~\ref{tab:coursework-24}.\par\smallskip
+Сопоставление прежних и новых групп приведено в таблице~\ref{tab:coursework-24}.
+
 \begin{longtable}[]{|>{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|
   >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|
   >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|
   >{\raggedleft\arraybackslash}p{(\columnwidth - 2.2pt - 8\tabcolsep) * \real{0.2500}}|}
-\caption{Проверка эффекта на новых группах пациентов}\label{tab:coursework-24}\\
+\caption{Разность macro-AP текстового и нулевого стартов на прежних и новых группах}\label{tab:coursework-24}\\
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 Пациенты
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Ранее: Δ macro-AP {[}одновременный 95\% интервал{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Новые группы: Δ macro-AP {[}одновременный 95\% интервал{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Групп с Δ \textgreater{} 0
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endfirsthead
 \continuedtableheading
 \hline
-\begin{minipage}[b]{\linewidth}\centering
+\begin{tableheadcell}
 Пациенты
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Ранее: Δ macro-AP {[}одновременный 95\% интервал{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Новые группы: Δ macro-AP {[}одновременный 95\% интервал{]}
-\end{minipage} & \begin{minipage}[b]{\linewidth}\centering
+\end{tableheadcell} & \begin{tableheadcell}
 Групп с Δ \textgreater{} 0
-\end{minipage} \\
+\end{tableheadcell} \\
 \hline
 \endhead
 \hline
@@ -44,4 +45,4 @@
 250 & +0,0115 {[}−0,0013; +0,0244{]} & +0,0124 {[}+0,0020; +0,0227{]} & 23 из 24 \\
 \end{longtable}
 
-На новых обучающих группах нижние границы всех трёх одновременных интервалов положительны. При 225 пациентах разность равна +0,0113 macro-AP, ДИ {[}+0,0010; +0,0217{]}. Положительный результат получен и при 250 пациентах, хотя исходный интервал включал ноль. Семейство сравнений сокращено с 35 до трёх: изменение значимости нельзя объяснять только составом групп. Следовательно, резкая граница исчезновения эффекта между 225 и 250 пациентами не установлена. Экспертная выборка остаётся прежней.
+На новых обучающих группах все три одновременных ДИ лежат выше нуля. При 225 пациентах разность macro-AP равна +0,0113 (ДИ {[}+0,0010; +0,0217{]}). При 250 пациентах новый интервал также лежит выше нуля, тогда как исходный интервал включал ноль. Помимо состава групп изменился объём семейства сравнений (с 35 до трёх). Поэтому результаты не позволяют установить границу исчезновения эффекта между 225 и 250 пациентами. Экспертная выборка во всех сравнениях одна и та же.

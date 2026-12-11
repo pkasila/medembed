@@ -1,6 +1,4 @@
 \documentclass[14pt,a4paper]{extreport}
-\def\externalprefix{supp-}
-\def\externalfile{supplement}
 \def\reporttitle{Исследование и тонкая настройка мультимодальных моделей для решения задач анализа медицинских изображений}
 \input{preamble.tex}
 \begin{document}
@@ -9,7 +7,20 @@
 \input{chapters/methods.tex}
 \input{chapters/results.tex}
 \input{conclusion.tex}
+\clearpage
+\typeout{Coursework main pages: \the\ReadonlyShipoutCounter}
 \input{references.tex}
+\titlespacing{\section}{\parindent}{10pt}{6pt}
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+\AtBeginEnvironment{longtable}{\setstretch{1}}
+\input{appendices/supplement-f-input-protocol.tex}
+\input{appendices/supplement-a-pilot.tex}
+\input{appendices/supplement-b-budget-grid.tex}
+\input{appendices/supplement-c-new-cohorts.tex}
 \input{appendices/appendix-a-mixtures.tex}
+\input{appendices/supplement-d-factorial.tex}
+\input{appendices/supplement-e-finetuning.tex}
 \input{appendices/appendix-b-reproducibility.tex}
+\label{coursework:last-page}
 \end{document}
