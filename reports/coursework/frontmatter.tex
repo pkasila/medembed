@@ -66,15 +66,15 @@
 
 Объект исследования~– мультимодальные модели анализа медицинских изображений.
 
-Цель работы~– оценить влияние текстовой инициализации классификатора и частичной тонкой настройки BiomedCLIP на ранжирование фронтальных рентгенограмм при неполной многометочной разметке и ограниченном объёме обучающей выборки.
+Цель работы~– оценить влияние текстовой инициализации и частичной тонкой настройки BiomedCLIP на ранжирование фронтальных рентгенограмм при неполной многометочной разметке и малой обучающей выборке.
 
-Данные CheXpert разделили по пациентам. Учитывали только известные метки. Неопределённость оценивали парным бутстрепом. Устойчивость проверили на новых обучающих группах с прежней экспертной выборкой.
+На CheXpert разбиение и парный бутстреп выполняли по пациентам. Неизвестные метки исключали. В экспериментах со стохастическим градиентным спуском (SGD) варианты сравнивали на одинаковых мини-пакетах при равном числе обновлений.
 
-При фиксированном энкодере, \AbstractSgdPatients{}~пациентах на повтор и пяти эпохах стохастического градиентного спуска текстовая инициализация повысила \mbox{macro-AP} на \AbstractSgdDelta{} по сравнению со случайной при равных нормах весов (парный 95\%~ДИ \AbstractSgdInterval).
+При фиксированном энкодере, \AbstractSgdPatients{}~пациентах на повтор и пяти эпохах SGD разность \mbox{macro-AP} между текстовой и случайной инициализациями при равных нормах весов составила \AbstractSgdDelta{} (парный 95\%~ДИ \AbstractSgdInterval). С ростом числа обновлений преимущество уменьшалось. При общем бюджете на обучение и подбор параметров одновременные ДИ разности между SGD с текстовой инициализацией и LP+text-Bin на CheXpert включали ноль.
 
-В серии с AdamW параметры подбирали отдельно для каждого варианта. При текстовой инициализации разность \mbox{macro-AP} между дообученным и фиксированным энкодерами составила \AbstractChexpertDelta{} на CheXpert (одновременный 95\%~ДИ \AbstractChexpertInterval) и \AbstractExternalDelta{} на ChestX-Det (\AbstractExternalInterval). Взаимодействие дообучения и способа инициализации составило \AbstractChexpertInteraction{} на CheXpert и \AbstractExternalInteraction{} на ChestX-Det (\AbstractExternalInteractionInterval). Для двух разностей на ChestX-Det интервалы включали ноль. Оценки серии с AdamW имеют исследовательский характер из-за повторного использования оценочных выборок.
+Параметры AdamW подбирали отдельно для каждого варианта. При текстовой инициализации разность \mbox{macro-AP} между дообученным и фиксированным энкодерами составила \AbstractChexpertDelta{} на CheXpert (одновременный 95\%~ДИ \AbstractChexpertInterval) и \AbstractExternalDelta{} на ChestX-Det (\AbstractExternalInterval). Взаимодействие дообучения с инициализацией составило \AbstractChexpertInteraction{} на CheXpert и \AbstractExternalInteraction{} на ChestX-Det (\AbstractExternalInteractionInterval). Оба ДИ на ChestX-Det включали ноль. Повторное использование оценочных выборок придаёт результатам серии исследовательский характер.
 
-Область применения~– исследование методов ранжирования рентгенограмм грудной клетки при ограниченной разметке.
+Область применения~– исследование ранжирования рентгенограмм грудной клетки при ограниченной разметке.
 \end{reportabstract}
 
 \begin{reportabstract}{РЭФЕРАТ}{belarusian}
@@ -85,15 +85,15 @@
 
 Аб’ект даследавання~– мультымадальныя мадэлі аналізу медыцынскіх выяў.
 
-Мэта работы~– ацаніць уплыў тэкставай ініцыялізацыі класіфікатара і частковай тонкай наладкі BiomedCLIP на ранжыраванне франтальных рэнтгенаграм пры няпоўнай шматметачнай разметцы і абмежаваным аб’ёме навучальнай выбаркі.
+Мэта работы~– ацаніць уплыў тэкставай ініцыялізацыі і частковай тонкай наладкі BiomedCLIP на ранжыраванне франтальных рэнтгенаграм пры няпоўнай шматметачнай разметцы і малой навучальнай выбарцы.
 
-Даныя CheXpert падзялілі па пацыентах. У разліках улічвалі толькі вядомыя меткі. Нявызначанасць ацэньвалі парным бутстрэпам. Устойлівасць праверылі на новых навучальных групах з той жа экспертнай выбаркай.
+На CheXpert разбіццё і парны бутстрэп выконвалі па пацыентах. Невядомыя меткі выключалі. У эксперыментах са стахастычным градыентным спускам (SGD) варыянты параўноўвалі на тых жа міні-пакетах пры аднолькавай колькасці абнаўленняў.
 
-Пры фіксаваным энкодары, \AbstractSgdPatients{}~пацыентах на паўтор і пяці эпохах стахастычнага градыентнага спуску тэкставая ініцыялізацыя павялічыла \mbox{macro-AP} на \AbstractSgdDelta{} у параўнанні з выпадковай пры роўных нормах вагаў (парны 95\%~даверны~інтэрвал (ДІ) \AbstractSgdInterval).
+Пры фіксаваным энкодары, \AbstractSgdPatients{}~пацыентах на паўтор і пяці эпохах SGD рознасць \mbox{macro-AP} паміж тэкставай і выпадковай ініцыялізацыямі пры роўных нормах вагаў склала \AbstractSgdDelta{} (парны 95\%~даверны~інтэрвал (ДІ) \AbstractSgdInterval). З павелічэннем колькасці абнаўленняў перавага змяншалася. Пры агульным бюджэце на навучанне і падбор параметраў адначасовыя ДІ рознасці паміж SGD з тэкставай ініцыялізацыяй і LP+text-Bin на CheXpert уключалі нуль.
 
-У серыі з AdamW параметры падбіралі асобна для кожнага варыянта. Пры тэкставай ініцыялізацыі рознасць \mbox{macro-AP} паміж данавучаным і фіксаваным энкодарамі склала \AbstractChexpertDelta{} на CheXpert (адначасовы 95\%~ДІ \AbstractChexpertInterval) і \AbstractExternalDelta{} на ChestX-Det (\AbstractExternalInterval). Узаемадзеянне данавучання і спосабу ініцыялізацыі склала \AbstractChexpertInteraction{} на CheXpert і \AbstractExternalInteraction{} на ChestX-Det (\AbstractExternalInteractionInterval). Інтэрвалы для абедзвюх рознасцей на ChestX-Det уключалі нуль. Ацэнкі серыі з AdamW маюць даследчы характар праз паўторнае выкарыстанне ацэначных выбарак.
+Параметры AdamW падбіралі асобна для кожнага варыянта. Пры тэкставай ініцыялізацыі рознасць \mbox{macro-AP} паміж данавучаным і фіксаваным энкодарамі склала \AbstractChexpertDelta{} на CheXpert (адначасовы 95\%~ДІ \AbstractChexpertInterval) і \AbstractExternalDelta{} на ChestX-Det (\AbstractExternalInterval). Узаемадзеянне данавучання з ініцыялізацыяй склала \AbstractChexpertInteraction{} на CheXpert і \AbstractExternalInteraction{} на ChestX-Det (\AbstractExternalInteractionInterval). Абодва ДІ на ChestX-Det уключалі нуль. Вынікі серыі маюць даследчы характар праз паўторнае выкарыстанне ацэначных выбарак.
 
-Галіна прымянення~– даследаванне метадаў ранжыравання рэнтгенаграм грудной клеткі пры абмежаванай разметцы.
+Галіна прымянення~– даследаванне ранжыравання рэнтгенаграм грудной клеткі пры абмежаванай разметцы.
 \end{reportabstract}
 
 \begin{reportabstract}{ABSTRACT}{english}
@@ -105,15 +105,15 @@ MULTIMODAL MODELS, CHEST RADIOGRAPHS, BiomedCLIP, TEXT-BASED INITIALIZATION, PAR
 
 The study examines multimodal models for medical image analysis.
 
-The aim is to evaluate how text-based classifier initialization and partial fine-tuning of BiomedCLIP affect the ranking of frontal chest radiographs with incomplete multilabel annotations and limited training data.
+The aim is to assess how text-based initialization and partial fine-tuning of BiomedCLIP affect the ranking of frontal radiographs with incomplete multilabel annotations and limited training data.
 
-The CheXpert data were split by patient. Only known labels were used in the calculations. Uncertainty was estimated using a paired bootstrap. Robustness was checked on new training cohorts using the same expert-labeled evaluation set.
+CheXpert was split and bootstrapped by patient, using paired resamples. Unknown labels were excluded. The stochastic gradient descent (SGD) comparisons used the same minibatches and number of updates for both initializations.
 
-With a frozen encoder, \AbstractSgdPatients{}~patients per repeat, and five epochs of stochastic gradient descent, text-based initialization improved \mbox{macro-AP} by \AbstractSgdDelta{} compared with random initialization at equal weight norms (paired 95\%~confidence~interval (CI) \AbstractSgdInterval).
+With the encoder frozen, \AbstractSgdPatients{}~patients per repeat and five SGD epochs, text-based initialization improved \mbox{macro-AP} over random initialization by \AbstractSgdDelta{} at equal weight norms (paired 95\%~confidence~interval (CI) \AbstractSgdInterval). The advantage decreased with more updates. On CheXpert, the simultaneous CIs for the difference between text-initialized SGD and LP+text-Bin included zero when training and tuning shared a patient budget.
 
-In the AdamW experiments, hyperparameters were selected separately for each variant. With text-based initialization, the \mbox{macro-AP} difference between fine-tuned and frozen encoders was \AbstractChexpertDelta{} on CheXpert (simultaneous 95\%~CI \AbstractChexpertInterval) and \AbstractExternalDelta{} on ChestX-Det (\AbstractExternalInterval). The interaction between fine-tuning and initialization was \AbstractChexpertInteraction{} on CheXpert and \AbstractExternalInteraction{} on ChestX-Det (\AbstractExternalInteractionInterval). The intervals for both contrasts on ChestX-Det included zero. The AdamW estimates are exploratory because the evaluation sets were reused.
+AdamW hyperparameters were selected separately for each variant. With text-based initialization, the \mbox{macro-AP} difference between fine-tuned and frozen encoders was \AbstractChexpertDelta{} on CheXpert (simultaneous 95\%~CI \AbstractChexpertInterval) and \AbstractExternalDelta{} on ChestX-Det (\AbstractExternalInterval). The interaction between fine-tuning and initialization was \AbstractChexpertInteraction{} on CheXpert and \AbstractExternalInteraction{} on ChestX-Det (\AbstractExternalInteractionInterval). Both CIs on ChestX-Det included zero. These estimates are exploratory because the evaluation sets were reused.
 
-The findings are relevant to research on methods for ranking chest radiographs with limited annotations.
+The findings are relevant to research on ranking chest radiographs with limited annotations.
 \end{reportabstract}
 
 \clearpage
@@ -131,18 +131,20 @@ The findings are relevant to research on methods for ranking chest radiographs w
 \phantomsection\addcontentsline{toc}{chapter}{ВВЕДЕНИЕ}\label{ux432ux432ux435ux434ux435ux43dux438ux435}
 Цель исследования~– оценить влияние текстовой инициализации и частичной тонкой настройки BiomedCLIP на ранжирование фронтальных рентгенограмм при неполной многометочной разметке и малой выборке.
 
+В работе исследовано, как число шагов обучения влияет на преимущество текстовой инициализации классификатора при неполной разметке рентгенограмм. При фиксированном энкодере BiomedCLIP текстовую и случайную инициализации сравнивали при равных начальных нормах весов и одинаковой последовательности мини-пакетов. В отдельной серии сопоставили эффекты дообучения последнего блока энкодера при двух способах инициализации. Сравнение методов провели в двух режимах: с отдельной валидационной выборкой и с общим лимитом пациентов на обучение и подбор параметров.
+
 Задачи исследования:
 \begin{enumerate}[before={\interlinepenalty=10000}]
-\item Рассмотреть мультимодальные представления и способы адаптации моделей, включая оценку без обучения на целевых данных.
+\item Рассмотреть адаптацию мультимодальных моделей и оценку без обучения.
 \item Разделить CheXpert по пациентам. Определить правила обработки неизвестных меток и учёта бюджета разметки.
-\item Проверить, как эффект текстовой инициализации при фиксированном энкодере зависит от условий оптимизации и состава выборки.
-\item Сравнить фиксированный энкодер с его частичной тонкой настройкой при двух способах инициализации классификатора.
-\item Оценить неопределённость результатов, объём разметки для подбора параметров и вычислительные затраты.
+\item Проверить, как оптимизация и состав выборки влияют на эффект инициализации.
+\item Оценить эффект дообучения при двух способах инициализации.
+\item Оценить неопределённость, бюджет разметки и вычислительные затраты.
 \end{enumerate}
 
 Объект исследования – мультимодальные модели анализа медицинских изображений.
 
-Предмет исследования – текстовая инициализация классификатора и частичная тонкая настройка визуального энкодера BiomedCLIP при неполной многометочной разметке рентгенограмм.
+Предмет исследования – текстовая инициализация классификатора и частичная настройка BiomedCLIP при неполной разметке.
 
 Гипотеза 1. При фиксированном энкодере, 500~пациентах на повтор и пяти эпохах стохастического градиентного спуска (SGD) текстовая инициализация повышает macro-AP относительно случайной при равных нормах весов.
 
